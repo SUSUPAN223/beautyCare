@@ -1,0 +1,6 @@
+[29-Nov-2026 14:14:57 Asia/Jakarta] PHP Fatal error:  Uncaught PDOException: SQLSTATE[23000]: Integrity constraint violation: 1052 Column 'name' in where clause is ambiguous in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\admin\products\index.php:67
+Stack trace:
+#0 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\admin\products\index.php(67): PDOStatement->execute()
+#1 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\public\index.php(70): require('C:\\xampp\\htdocs...')
+#2 {main}
+  thrown in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\admin\products\index.php on line 67

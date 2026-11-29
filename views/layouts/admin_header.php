@@ -6,8 +6,18 @@ if (str_starts_with($_GET['url'] ?? '', '/head-admin')) {
 }
 
 $currentUrl = $_GET['url'] ?? '/';
+$isHeadWorkspace = is_head_admin() && str_starts_with($currentUrl, '/head-admin');
+$adminBase = $isHeadWorkspace ? '/head-admin' : '/admin';
+$productCreatePath = $isHeadWorkspace ? '/head-admin/product-create' : '/admin/products/create';
+$productEditPath = $isHeadWorkspace ? '/head-admin/product-edit' : '/admin/products/edit';
+$productStockPath = $isHeadWorkspace ? '/head-admin/product-stock' : '/admin/products/stock';
+$productGalleryPath = $isHeadWorkspace ? '/head-admin/product-gallery' : '/admin/products/gallery';
+$orderDetailPath = $isHeadWorkspace ? '/head-admin/order-detail-admin' : '/admin/order-detail';
 function isActive($path) {
-    global $currentUrl;
+    global $currentUrl, $adminBase;
+    if (str_starts_with($path, '/admin/') && str_starts_with($currentUrl, '/head-admin')) {
+        $path = $adminBase . substr($path, strlen('/admin'));
+    }
     if ($path === '/admin/dashboard') {
         return ($currentUrl === '/admin/dashboard') ? 'active' : '';
     }
@@ -24,38 +34,41 @@ function isActive($path) {
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/admin.css">
+    <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/admin.css?v=admin-orders-20261129-2">
 </head>
 <body>
 <div class="admin-layout">
     <aside class="admin-sidebar">
         <h2>Beauty Care</h2>
-        <a href="<?= e(BASE_URL) ?>/admin/dashboard" class="<?= isActive('/admin/dashboard') ?>">
+        <?php if (!$isHeadWorkspace): ?><a href="<?= e(BASE_URL) ?>/admin/dashboard" class="<?= isActive('/admin/dashboard') ?>">
             <i class="fa-solid fa-chart-pie"></i>
             <span>Dashboard</span>
-        </a>
-        <a href="<?= e(BASE_URL) ?>/admin/messages" class="<?= isActive('/admin/messages') ?>"><i class="fa-solid fa-inbox"></i><span>Pesan</span></a>
-        <a href="<?= e(BASE_URL) ?>/admin/products" class="<?= isActive('/admin/products') ?>">
+        </a><?php endif; ?>
+        <?php if ($isHeadWorkspace): ?>
+        <p class="head-nav-label">MENU HEAD ADMIN</p>
+        <a href="<?= e(BASE_URL) ?>/head-admin/dashboard"><i class="fa-solid fa-chart-pie"></i><span>Dashboard Head</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/accounts"><i class="fa-solid fa-user-gear"></i><span>Manajemen Admin</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/brands"><i class="fa-solid fa-tag"></i><span>Brand</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/categories"><i class="fa-solid fa-layer-group"></i><span>Kategori</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/settings"><i class="fa-solid fa-sliders"></i><span>Pengaturan</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/shipping"><i class="fa-solid fa-truck-fast"></i><span>Tarif Ongkir</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/logs"><i class="fa-solid fa-clipboard-list"></i><span>Log Admin</span></a>
+        <p class="head-nav-label">MENU ADMIN</p>
+        <?php endif; ?>
+        <a href="<?= e(BASE_URL) ?>/<?= $adminBase ?>/messages" class="<?= isActive('/admin/messages') ?>"><i class="fa-solid fa-inbox"></i><span>Pesan</span></a>
+        <a href="<?= e(BASE_URL) ?>/<?= $adminBase ?>/products" class="<?= isActive('/admin/products') ?>">
             <i class="fa-solid fa-box-open"></i>
             <span>Products</span>
         </a>
-        <a href="<?= e(BASE_URL) ?>/admin/brands" class="<?= isActive('/admin/brands') ?>">
-            <i class="fa-solid fa-tag"></i>
-            <span>Brands</span>
-        </a>
-        <a href="<?= e(BASE_URL) ?>/admin/categories" class="<?= isActive('/admin/categories') ?>">
-            <i class="fa-solid fa-layer-group"></i>
-            <span>Categories</span>
-        </a>
-        <a href="<?= e(BASE_URL) ?>/admin/orders" class="<?= isActive('/admin/orders') ?> <?= isActive('/admin/order-detail') ?>">
+        <a href="<?= e(BASE_URL) ?>/<?= $adminBase ?>/orders" class="<?= isActive('/admin/orders') ?> <?= isActive('/admin/order-detail') ?>">
             <i class="fa-solid fa-shopping-bag"></i>
-            <span>Orders</span>
+            <span>Riwayat Pembelian</span>
         </a>
-        <a href="<?= e(BASE_URL) ?>/admin/payments" class="<?= isActive('/admin/payments') ?>">
+        <a href="<?= e(BASE_URL) ?>/<?= $adminBase ?>/payments" class="<?= isActive('/admin/payments') ?>">
             <i class="fa-solid fa-credit-card"></i>
-            <span>Payments</span>
+            <span>Riwayat Pembayaran</span>
         </a>
-        <?php if (is_head_admin()): ?><a href="<?= e(BASE_URL) ?>/head-admin/shipping"><i class="fa-solid fa-truck-fast"></i><span>Shipping</span></a><?php endif; ?>
+        <?php if (is_head_admin() && !$isHeadWorkspace): ?><a href="<?= e(BASE_URL) ?>/head-admin/dashboard"><i class="fa-solid fa-user-shield"></i><span>Area Head Admin</span></a><?php endif; ?>
         <form method="post" action="<?= e(BASE_URL) ?>/logout" class="logout-form"><?= csrf_input() ?><button class="logout-link" type="submit"><i class="fa-solid fa-sign-out-alt"></i><span>Logout</span></button></form>
     </aside>
     <section class="admin-content">

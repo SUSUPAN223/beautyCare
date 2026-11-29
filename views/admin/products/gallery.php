@@ -3,6 +3,8 @@ use App\Services\UploadService;
 
 $title = 'Kelola Gallery Produk';
 require_admin();
+$adminWorkspace = str_starts_with($_GET['url'] ?? '', '/head-admin') ? '/head-admin' : '/admin';
+$galleryRoute = $adminWorkspace === '/head-admin' ? '/product-gallery' : '/products/gallery';
 
 $productId = (int) ($_GET['id'] ?? 0);
 
@@ -31,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             error_log('Gallery upload failed: ' . $e->getMessage());
             flash('error', $e instanceof RuntimeException ? $e->getMessage() : 'Gallery gagal diunggah.');
         }
-        redirect('/admin/products/gallery?id=' . $productId);
+        redirect($adminWorkspace . $galleryRoute . '?id=' . $productId);
     }
 
     if ($action === 'delete-image') {
@@ -47,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('success', 'Gambar gallery dihapus.');
         }
 
-        redirect('/admin/products/gallery?id=' . $productId);
+        redirect($adminWorkspace . $galleryRoute . '?id=' . $productId);
     }
 
     if ($action === 'make-primary') {
@@ -56,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('UPDATE product_images SET is_primary = 1 WHERE id = ? AND product_id = ?')->execute([$imageId, $productId]);
         admin_log('Set primary gallery image', ['product_id' => $productId, 'image_id' => $imageId]);
         flash('success', 'Primary image diperbarui.');
-        redirect('/admin/products/gallery?id=' . $productId);
+        redirect($adminWorkspace . $galleryRoute . '?id=' . $productId);
     }
 }
 

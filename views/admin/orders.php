@@ -1,28 +1,25 @@
 <?php
-$title = 'Orders';
+$title = 'Riwayat Pesanan';
 require_admin();
 
-$status = trim($_GET['status'] ?? '');
-$payment = trim($_GET['payment'] ?? '');
-$allowedStatuses = ['new','processed','shipped','in_transit','completed','cancelled'];
-$allowedPayments = ['pending','waiting_verification','paid','rejected'];
-if ($status !== '' && !in_array($status, $allowedStatuses, true)) $status = '';
-if ($payment !== '' && !in_array($payment, $allowedPayments, true)) $payment = '';
+$workspace = str_starts_with($_GET['url'] ?? '', '/head-admin') ? '/head-admin/orders' : '/admin/orders';
+$invoiceSearch = mb_substr(trim($_GET['invoice'] ?? ''), 0, 80);
+$year=(int)($_GET['year']??0);$month=(int)($_GET['month']??0);$day=(int)($_GET['day']??0);$today=($_GET['today']??'')==='1';
+$year=($year>=2000&&$year<=2100)?$year:0;$month=($month>=1&&$month<=12)?$month:0;$day=($day>=1&&$day<=31)?$day:0;if(!$year){$month=0;$day=0;}if(!$month)$day=0;if($year&&$month&&$day&&!checkdate($month,$day,$year))$day=0;
+$showOrderResults = $invoiceSearch !== '' || $today || ($year && $month && $day);
+if ($invoiceSearch !== '') { $year = $month = $day = 0; $today = false; }
 $page = max(1, (int)($_GET['page'] ?? 1));
 $limit = 10;
 $offset = ($page - 1) * $limit;
 
 $where = ' WHERE 1=1 ';
 $params = [];
-
-if ($status !== '') {
-    $where .= ' AND o.order_status = ? ';
-    $params[] = $status;
-}
-
-if ($payment !== '') {
-    $where .= ' AND o.payment_status = ? ';
-    $params[] = $payment;
+if ($invoiceSearch !== '') { $where .= ' AND o.order_code LIKE ?'; $params[] = '%' . $invoiceSearch . '%'; }
+if ($invoiceSearch === '') {
+    if($today){$where.=' AND o.created_at>=CURRENT_DATE AND o.created_at<CURRENT_DATE + INTERVAL 1 DAY';}
+    elseif($year&&$month&&$day){$start=sprintf('%04d-%02d-%02d',$year,$month,$day);$where.=' AND o.created_at>=? AND o.created_at<?';$params[]=$start.' 00:00:00';$params[]=(new DateTimeImmutable($start))->modify('+1 day')->format('Y-m-d 00:00:00');}
+    elseif($year&&$month){$start=sprintf('%04d-%02d-01',$year,$month);$where.=' AND o.created_at>=? AND o.created_at<?';$params[]=$start;$params[]=(new DateTimeImmutable($start))->modify('+1 month')->format('Y-m-d');}
+    elseif($year){$where.=' AND o.created_at>=? AND o.created_at<?';$params[]=$year.'-01-01';$params[]=($year+1).'-01-01';}
 }
 
 $countStmt = $pdo->prepare("SELECT COUNT(*) total FROM orders o $where");
@@ -37,7 +34,7 @@ $stmt = $pdo->prepare("
     FROM orders o
     JOIN users u ON u.id = o.user_id
     $where
-    ORDER BY o.id DESC
+    ORDER BY o.created_at DESC,o.id DESC
     LIMIT ? OFFSET ?
 ");
 $bindIndex=1;foreach($params as $value)$stmt->bindValue($bindIndex++,$value);$stmt->bindValue($bindIndex++,$limit,PDO::PARAM_INT);$stmt->bindValue($bindIndex,$offset,PDO::PARAM_INT);$stmt->execute();
@@ -46,31 +43,19 @@ $orders = $stmt->fetchAll();
 require BASE_PATH . '/views/layouts/admin_header.php';
 ?>
 
-<h1>Orders</h1>
+<h1>Riwayat Pesanan</h1>
 
-<form method="get" class="toolbar">
-    <select name="status">
-        <option value="">Semua Status Order</option>
-        <?php foreach ($allowedStatuses as $s): ?>
-            <option value="<?= e($s) ?>" <?= $status === $s ? 'selected' : '' ?>>
-                <?= ucfirst($s) ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
+<div class="order-history-actions"><a class="btn" href="<?= e(BASE_URL.$workspace) ?>?today=1"><i class="fa-solid fa-calendar-day"></i> Riwayat pesanan hari ini</a><a class="order-history-reset" href="<?= e(BASE_URL.$workspace) ?>">Semua periode</a></div>
+<?php if($invoiceSearch===''&&!$today&&!$year): $periods=$pdo->query('SELECT YEAR(created_at) year,COUNT(*) total FROM orders GROUP BY YEAR(created_at) ORDER BY year DESC')->fetchAll(); ?><section class="card period-section"><h3>Pilih tahun</h3><div class="period-cards"><?php foreach($periods as $period): ?><a class="card" href="<?= e(BASE_URL.$workspace) ?>?year=<?= (int)$period['year'] ?>"><strong><?= (int)$period['year'] ?></strong><small><?= (int)$period['total'] ?> pesanan</small></a><?php endforeach; ?><?php if(!$periods): ?><p>Belum ada riwayat pesanan.</p><?php endif; ?></div></section><?php endif; ?>
+<?php if($invoiceSearch===''&&$year&&!$month): $stmt=$pdo->prepare('SELECT MONTH(created_at) period,COUNT(*) total FROM orders WHERE created_at>=? AND created_at<? GROUP BY MONTH(created_at) ORDER BY period DESC');$stmt->execute([$year.'-01-01',($year+1).'-01-01']);$periods=$stmt->fetchAll(); ?><section class="card period-section"><h3><?= $year ?> · Pilih bulan</h3><div class="period-cards"><?php foreach($periods as $period): ?><a class="card" href="<?= e(BASE_URL.$workspace) ?>?year=<?= $year ?>&amp;month=<?= (int)$period['period'] ?>"><strong><?= e(date('F',mktime(0,0,0,(int)$period['period'],1))) ?></strong><small><?= (int)$period['total'] ?> pesanan</small></a><?php endforeach; ?><?php if(!$periods): ?><p>Tidak ada pesanan pada tahun ini.</p><?php endif; ?></div></section><?php endif; ?>
+<?php if($invoiceSearch===''&&$year&&$month&&!$day): $start=sprintf('%04d-%02d-01',$year,$month);$stmt=$pdo->prepare('SELECT DATE(created_at) period,COUNT(*) total FROM orders WHERE created_at>=? AND created_at<? GROUP BY DATE(created_at) ORDER BY period DESC');$stmt->execute([$start,(new DateTimeImmutable($start))->modify('+1 month')->format('Y-m-d')]);$periods=$stmt->fetchAll(); ?><section class="card period-section"><h3><?= e(date('F Y',strtotime($start))) ?> · Pilih tanggal</h3><div class="period-cards"><?php foreach($periods as $period): ?><a class="card" href="<?= e(BASE_URL.$workspace) ?>?year=<?= $year ?>&amp;month=<?= $month ?>&amp;day=<?= (int)date('j',strtotime($period['period'])) ?>"><strong><?= e(date('d M Y',strtotime($period['period']))) ?></strong><small><?= (int)$period['total'] ?> pesanan</small></a><?php endforeach; ?><?php if(!$periods): ?><p>Tidak ada pesanan pada bulan ini.</p><?php endif; ?></div></section><?php endif; ?>
 
-    <select name="payment">
-        <option value="">Semua Status Pembayaran</option>
-        <?php foreach ($allowedPayments as $p): ?>
-            <option value="<?= e($p) ?>" <?= $payment === $p ? 'selected' : '' ?>>
-                <?= ucfirst(str_replace('_', ' ', $p)) ?>
-            </option>
-        <?php endforeach; ?>
-    </select>
-
-    <button class="btn">Filter</button>
+<form method="get" class="invoice-search-form" action="<?= e(BASE_URL.$workspace) ?>">
+    <label for="orderInvoiceSearch">Cari berdasarkan invoice</label>
+    <div class="invoice-search-controls"><input id="orderInvoiceSearch" type="search" name="invoice" value="<?= e($invoiceSearch) ?>" placeholder="Contoh: INV-2026..."><button class="btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Cari</button><?php if($invoiceSearch!==''): ?><a class="invoice-search-clear" href="<?= e(BASE_URL.$workspace) ?><?= $year?'?year='.$year.($month?'&month='.$month:'').($day?'&day='.$day:''):($today?'?today=1':'') ?>">Hapus pencarian</a><?php endif; ?></div>
 </form>
 
-<table class="table admin-table">
+<?php if($showOrderResults): ?><div class="admin-table-wrap"><table class="table admin-table">
     <thead>
         <tr>
             <th>Invoice</th>
@@ -104,15 +89,16 @@ require BASE_PATH . '/views/layouts/admin_header.php';
                 <td><?= order_status_badge($order['order_status']) ?></td>
                 <td><?= order_status_badge($order['payment_status']) ?></td>
                 <td>
-                    <a href="<?= e(BASE_URL) ?>/admin/order-detail?id=<?= (int)$order['id'] ?>">
+<a href="<?= e(BASE_URL) ?>/<?= is_head_admin()&&str_starts_with($_GET['url']??'','/head-admin')?'head-admin/order-detail-admin':'admin/order-detail' ?>?id=<?= (int)$order['id'] ?>">
                         Detail
                     </a>
                 </td>
             </tr>
         <?php endforeach; ?>
     </tbody>
-</table>
+</table></div>
 
-<?php pagination_links($page, $totalPages, '/admin/orders', ['status'=>$status,'payment'=>$payment]); ?>
+<?php pagination_links($page, $totalPages, $workspace, ['invoice'=>$invoiceSearch?:null,'year'=>$year?:null,'month'=>$month?:null,'day'=>$day?:null,'today'=>$today?'1':null]); ?>
+<?php elseif($year&&$month): ?><p class="card">Pilih tanggal untuk melihat pesanan pada hari tersebut.</p><?php elseif($year): ?><p class="card">Pilih bulan untuk melihat riwayat pesanan.</p><?php else: ?><p class="order-explorer-hint">Pilih tahun untuk menelusuri riwayat, atau gunakan pencarian invoice untuk akses cepat.</p><?php endif; ?>
 
 <?php require BASE_PATH . '/views/layouts/admin_footer.php'; ?>

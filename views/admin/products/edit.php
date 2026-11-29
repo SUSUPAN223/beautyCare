@@ -2,6 +2,8 @@
 use App\Services\UploadService;
 $title = 'Edit Produk';
 require_admin();
+$adminWorkspace = str_starts_with($_GET['url'] ?? '', '/head-admin') ? '/head-admin' : '/admin';
+$editRoute = $adminWorkspace === '/head-admin' ? '/product-edit' : '/products/edit';
 $id = (int)($_GET['id'] ?? 0);
 $stmt = $pdo->prepare('SELECT id,name,brand_id,category_id,description,price,stock,expired_date,sku,image,is_active FROM products WHERE id = ? LIMIT 1');
 $stmt->execute([$id]);
@@ -29,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (Throwable $e) {
         error_log('Product image upload failed: ' . $e->getMessage());
         flash('error', $e instanceof RuntimeException ? $e->getMessage() : 'Gambar produk gagal diunggah.');
-        redirect('/admin/products/edit?id=' . $id);
+        redirect($adminWorkspace . $editRoute . '?id=' . $id);
     }
 
     $update = $pdo->prepare('
@@ -54,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     admin_log('Mengupdate produk', ['product_id' => $id, 'name' => $name, 'description' => $description]);
     flash('success', 'Produk berhasil diperbarui.');
-    redirect('/admin/products');
+    redirect($adminWorkspace . '/products');
 }
 
 require BASE_PATH . '/views/layouts/admin_header.php';

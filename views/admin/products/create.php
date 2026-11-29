@@ -3,6 +3,7 @@ use App\Services\UploadService;
 
 $title = 'Tambah Produk';
 require_admin();
+$adminWorkspace = str_starts_with($_GET['url'] ?? '', '/head-admin') ? '/head-admin' : '/admin';
 
 $brands = $pdo->query('SELECT id,name FROM brands ORDER BY name ASC')->fetchAll();
 $categories = $pdo->query('SELECT id,name FROM categories ORDER BY name ASC')->fetchAll();
@@ -52,11 +53,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         admin_log('Menambahkan produk', ['product_id' => $productId, 'name' => $name, 'description' => $description]);
 
         flash('success', 'Produk berhasil ditambahkan.');
-        redirect('/admin/products');
+        redirect($adminWorkspace . '/products');
     } catch (Throwable $e) {
         error_log('Product creation failed: ' . $e->getMessage());
         flash('error', $e instanceof RuntimeException ? $e->getMessage() : 'Produk gagal disimpan.');
-        redirect('/admin/products/create');
+        redirect($adminWorkspace . ($adminWorkspace === '/head-admin' ? '/product-create' : '/products/create'));
     }
 }
 

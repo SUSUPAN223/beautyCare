@@ -30,13 +30,15 @@ $routes = [
     '/admin/products/edit' => ['view' => 'admin/products/edit'],
     '/admin/products/stock' => ['view' => 'admin/products/stock'],
     '/admin/products/gallery' => ['view' => 'admin/products/gallery'],
-    '/admin/brands' => ['view' => 'admin/brands'],
-    '/admin/categories' => ['view' => 'admin/categories'],
+    '/admin/brands' => ['view' => 'head_admin/brands', 'access' => 'head_admin'],
+    '/admin/categories' => ['view' => 'head_admin/categories', 'access' => 'head_admin'],
     '/admin/orders' => ['view' => 'admin/orders'],
     '/admin/order-detail' => ['view' => 'admin/order_detail'],
     '/admin/payments' => ['view' => 'admin/payments'],
     '/admin/shipping' => ['view' => 'admin/shipping'],
     '/admin/messages' => ['view' => 'admin/messages'],
+    '/admin/order-action' => ['action' => 'admin_order_action', 'access' => 'admin'],
+    '/admin/order-review' => ['view' => 'admin/order_review', 'access' => 'admin'],
     '/head-admin' => ['view' => 'head_admin/dashboard'],
     '/head-admin/dashboard' => ['view' => 'head_admin/dashboard'],
     '/head-admin/accounts' => ['view' => 'head_admin/accounts'],
@@ -46,10 +48,24 @@ $routes = [
     '/head-admin/reports' => ['view' => 'head_admin/reports'],
     '/head-admin/order-detail' => ['view' => 'head_admin/order_detail'],
     '/head-admin/stock' => ['view' => 'head_admin/stock'],
+    '/head-admin/brands' => ['view' => 'head_admin/brands'],
+    '/head-admin/categories' => ['view' => 'head_admin/categories'],
+    '/head-admin/products' => ['view' => 'admin/products/index'],
+    '/head-admin/orders' => ['view' => 'admin/orders'],
+    '/head-admin/order-detail-admin' => ['view' => 'admin/order_detail'],
+    '/head-admin/order-review' => ['view' => 'admin/order_review'],
+    '/head-admin/payments' => ['view' => 'admin/payments'],
+    '/head-admin/messages' => ['view' => 'admin/messages'],
+    '/head-admin/product-create' => ['view' => 'admin/products/create'],
+    '/head-admin/product-edit' => ['view' => 'admin/products/edit'],
+    '/head-admin/product-stock' => ['view' => 'admin/products/stock'],
+    '/head-admin/product-gallery' => ['view' => 'admin/products/gallery'],
 ];
 
 foreach (array_keys($routes) as $path) {
-    if (str_starts_with($path, '/head-admin') || str_starts_with($routes[$path]['view'] ?? '', 'head_admin/')) $routes[$path]['access'] = 'head_admin';
-    elseif (str_starts_with($path, '/admin')) $routes[$path]['access'] = 'admin';
-    elseif (str_starts_with($path, '/user') || $path === '/order/confirm') $routes[$path]['access'] = 'user';
+    if (!isset($routes[$path]['access'])) {
+        if (str_starts_with($path, '/head-admin') || str_starts_with($routes[$path]['view'] ?? '', 'head_admin/')) $routes[$path]['access'] = 'head_admin';
+        elseif (str_starts_with($path, '/admin')) $routes[$path]['access'] = 'admin';
+        elseif (str_starts_with($path, '/user') || $path === '/order/confirm') $routes[$path]['access'] = 'user';
+    }
 }

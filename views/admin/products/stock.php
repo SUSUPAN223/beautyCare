@@ -1,6 +1,8 @@
 <?php
 $title = 'Stock Movement';
 require_admin();
+$adminWorkspace = str_starts_with($_GET['url'] ?? '', '/head-admin') ? '/head-admin' : '/admin';
+$stockRoute = $adminWorkspace === '/head-admin' ? '/product-stock' : '/products/stock';
 
 $productId = (int) ($_GET['id'] ?? 0);
 
@@ -38,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ]);
 
     flash('success', 'Pergerakan stok disimpan.');
-    redirect('/admin/products/stock?id=' . $productId);
+    redirect($adminWorkspace . $stockRoute . '?id=' . $productId);
 }
 
 $movementPage=max(1,(int)($_GET['movement_page']??1));$movementLimit=25;
@@ -100,7 +102,7 @@ require BASE_PATH . '/views/layouts/admin_header.php';
 <?php
 $stockQuery=$_GET;
 unset($stockQuery['url'],$stockQuery['movement_page'],$stockQuery['page']);
-pagination_links($movementPage,$movementPages,'/admin/products/stock',array_merge($stockQuery,['id'=>$productId]),'movement_page');
+pagination_links($movementPage,$movementPages,$adminWorkspace.$stockRoute,array_merge($stockQuery,['id'=>$productId]),'movement_page');
 ?>
 
 <?php require BASE_PATH . '/views/layouts/admin_footer.php'; ?>

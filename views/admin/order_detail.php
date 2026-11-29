@@ -1,6 +1,7 @@
 <?php
 $title = 'Order Detail';
 require_admin();
+$orderDetailPath = str_starts_with($_GET['url'] ?? '', '/head-admin') ? '/head-admin/order-detail-admin' : '/admin/order-detail';
 
 $id = (int) ($_GET['id'] ?? 0);
 
@@ -37,11 +38,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $trackingNumber = trim($_POST['tracking_number'] ?? '');
     $courier        = trim($_POST['courier'] ?? '');
     $shippingCost   = (float) ($_POST['shipping_cost'] ?? $order['shipping_cost']);
-    if (!is_finite($shippingCost) || $shippingCost < 0) { flash('error', 'Tarif ongkir tidak valid.'); redirect('/admin/order-detail?id=' . $id); }
+    if (!is_finite($shippingCost) || $shippingCost < 0) { flash('error', 'Tarif ongkir tidak valid.'); redirect($orderDetailPath . '?id=' . $id); }
 
     if (!in_array($orderStatus, $allowedStatus, true)) {
         flash('error', 'Status order tidak valid.');
-        redirect('/admin/order-detail?id=' . $id);
+        redirect($orderDetailPath . '?id=' . $id);
     }
 
     $allowedTransitions = [
@@ -54,14 +55,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ];
     if (!in_array($orderStatus, $allowedTransitions[$order['order_status']] ?? [], true)) {
         flash('error', 'Transisi status pesanan tidak diizinkan.');
-        redirect('/admin/order-detail?id=' . $id);
+        redirect($orderDetailPath . '?id=' . $id);
     }
 
     if (in_array($orderStatus, ['shipped', 'in_transit', 'completed'], true)
         && $order['payment_status'] !== 'paid'
         && $order['payment_method'] !== 'cod') {
         flash('error', 'Pesanan non-COD harus lunas sebelum dikirim atau diselesaikan.');
-        redirect('/admin/order-detail?id=' . $id);
+        redirect($orderDetailPath . '?id=' . $id);
     }
 
     // Recalculate total based on new shipping cost
@@ -83,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ]);
 
     flash('success', 'Data pesanan berhasil diperbarui.');
-    redirect('/admin/order-detail?id=' . $id);
+    redirect($orderDetailPath . '?id=' . $id);
 }
 
 $itemStmt = $pdo->prepare('SELECT product_name,qty,product_price,line_total FROM order_items WHERE order_id = ?');
