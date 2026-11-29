@@ -367,7 +367,7 @@ INSERT INTO `orders` (`id`, `order_code`, `user_id`, `address_id`, `recipient_na
 CREATE TABLE `order_items` (
   `id` int NOT NULL,
   `order_id` int NOT NULL,
-  `product_id` int NOT NULL,
+  `product_id` int NULL,
   `product_name` varchar(150) NOT NULL,
   `product_price` decimal(12,2) NOT NULL,
   `qty` int NOT NULL,
@@ -404,7 +404,7 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `product_name`, `prod
 (23, 23, 8, 'Azarine Hydrasoothe Sunscreen Gel SPF 45 PA++++', 120000.00, 1, 120000.00),
 (24, 24, 6, 'Overnight Renewal Cream', 239000.00, 1, 239000.00),
 (25, 25, 7, 'hadalabo', 60000.00, 1, 60000.00),
-(26, 26, 10, 'jihad', 1000000.00, 1, 1000000.00),
+(26, 26, NULL, 'jihad', 1000000.00, 1, 1000000.00),
 (27, 27, 8, 'Azarine Hydrasoothe Sunscreen Gel SPF 45 PA++++', 120000.00, 3, 360000.00),
 (28, 28, 7, 'hadalabo', 60000.00, 1, 60000.00),
 (29, 29, 4, 'Daily UV Shield SPF 50', 179000.00, 1, 179000.00),
@@ -503,8 +503,6 @@ CREATE TABLE `product_images` (
 
 INSERT INTO `product_images` (`id`, `product_id`, `image`, `is_primary`, `created_at`) VALUES
 (1, 8, 'img_69d4b7c59be035.01897333.jpg', 0, '2026-04-07 07:52:37'),
-(2, 9, 'img_69f8f55ef3d8e2.00029821.jpg', 1, '2026-05-04 19:37:03'),
-(3, 10, 'img_6a012dd7197bf4.07620674.png', 1, '2026-05-11 01:16:07'),
 (4, 1, 'img_6a0ba9a06de491.75948866.jpeg', 1, '2026-05-19 00:06:56'),
 (5, 7, 'img_6a1e33a7111139.27977298.jpeg', 1, '2026-06-02 01:36:39');
 
@@ -561,7 +559,7 @@ INSERT INTO `shipping_rates` (`id`, `label`, `city`, `cost`, `is_active`, `creat
 
 CREATE TABLE `stock_movements` (
   `id` int NOT NULL,
-  `product_id` int NOT NULL,
+  `product_id` int NULL,
   `movement_type` enum('in','out','adjustment') NOT NULL,
   `qty` int NOT NULL,
   `note` varchar(255) DEFAULT NULL,
@@ -600,7 +598,7 @@ INSERT INTO `stock_movements` (`id`, `product_id`, `movement_type`, `qty`, `note
 (24, 8, 'out', 1, 'Pengurangan stok otomatis untuk order INV-20260420224236-958', 5, '2026-04-20 15:42:36'),
 (25, 6, 'out', 1, 'Pengurangan stok otomatis untuk order INV-20260420233046-562', 5, '2026-04-20 16:30:46'),
 (26, 7, 'out', 1, 'Pengurangan stok otomatis untuk order INV-20260505020436-185', 6, '2026-05-04 19:04:36'),
-(27, 10, 'out', 1, 'Pengurangan stok otomatis untuk order INV-20260511081712-530', 7, '2026-05-11 01:17:12'),
+(27, NULL, 'out', 1, 'Pengurangan stok otomatis untuk order INV-20260511081712-530', 7, '2026-05-11 01:17:12'),
 (28, 8, 'out', 3, 'Pengurangan stok otomatis untuk order INV-20260602080253-705', 8, '2026-06-02 01:02:53'),
 (29, 7, 'out', 1, 'Pengurangan stok otomatis untuk order INV-20260602083123-544', 7, '2026-06-02 01:31:23'),
 (30, 4, 'out', 1, 'Pengurangan stok otomatis untuk order INV-20260602084619-631', 7, '2026-06-02 01:46:19'),
@@ -621,7 +619,8 @@ CREATE TABLE `users` (
   `email` varchar(100) NOT NULL,
   `phone` varchar(30) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
-  `role` enum('admin','user') NOT NULL DEFAULT 'user',
+  `role` enum('head_admin','admin','user') NOT NULL DEFAULT 'user',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `reset_token` varchar(255) DEFAULT NULL,
@@ -633,17 +632,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `phone`, `password`, `role`, `created_at`, `updated_at`, `reset_token`, `reset_expires_at`) VALUES
-(1, 'Admin Glowe', 'admin@glowe.test', '082337236078', '$2y$10$xo7EpdcguJ/buiAeYJEj2.SW8tiIA9gyFXCeWAUoaOBsGLETLbbNm', 'admin', '2026-04-05 05:26:39', '2026-04-05 06:26:50', NULL, NULL),
-(2, 'zulian', 'zulian@gmail.com', '081234567', '$2y$10$7jMeKOSNxYXhK3TX5G2YOuU3FCvgUu6UXIawQohWHgaHTxmDDGh8.', 'user', '2026-04-06 07:14:05', '2026-04-06 07:14:05', NULL, NULL),
-(3, 'kipli', 'kipli@gmail.com', '0123456789', '$2y$10$AxpQe3XjtPENd8TlMWHPaeFktolNT86Frmjr9l.Gy.PEe7Kr2qF/W', 'user', '2026-04-07 02:18:14', '2026-04-07 02:18:14', NULL, NULL),
-(4, 'assep', 'assep@gmail.com', '08345678', '$2y$10$EK0k54fWgxzN3TZSz7AFouBdNTh.jwDpqk7ciT9rEAtxWa5l9ANx6', 'user', '2026-04-07 02:41:33', '2026-04-07 02:41:33', NULL, NULL),
-(5, 'Zulfikar Fauzi', 'kasazta@gmail.com', '0812345678', '$2y$10$AOrZ27gT1AupTianCXVfDu3wN9nWzQ85L9rMdAcvLwTaqC/AaDM.q', 'user', '2026-04-20 15:36:38', '2026-04-20 15:36:38', NULL, NULL),
-(6, '24-054 ZULFIKAR FAUZI', 'zulvkr@gmail.com', '085735514152', '$2y$10$Wy.aGV6YD/Er1dRwQB/X4eU9viWVTng0WrPT7us885rGEvDqZO7J2', 'user', '2026-05-04 19:03:42', '2026-05-04 19:03:42', NULL, NULL),
-(7, 'jihad', 'jihad@gmail.com', '0812345678', '$2y$10$oQ23xbk2PDT/wXD.KKxLy.SO.J.UnAH1Ijg7y3cVjo6pZYOPLxz7C', 'user', '2026-05-11 01:11:21', '2026-06-02 00:55:22', '878c5121f33ac38d37ad692d1208d77ab1448e2693938ee2147640ba46a64343', '2026-06-02 08:25:22'),
-(8, 'jihad', 'achmadjihadfisabilillah123@gmail.com', '085172280957', '$2y$10$nD/tIhf5TQRwbqsCdFz8JOpMlKFM7M8FYucNvZCBlfQkk0jXWscZa', 'user', '2026-05-19 00:43:54', '2026-06-02 01:00:33', NULL, NULL),
-(9, 'jih', 'jih@gmail.com', '894456878977', '$2y$10$NtuuFfG.rU9M7cdqX/GV9OA7Wt8kpiG61RIYvccRDYAB64EjuOjr2', 'user', '2026-06-02 00:24:31', '2026-06-02 00:24:31', NULL, NULL),
-(10, 'Rendi', 'rendiyf@gmail.com', '08974879695', '$2y$10$h9hGrNk7sEQ0d8MIkVe8vucnQySk2TIz80/.BOzRnn8.79DP2DOya', 'user', '2026-06-11 15:04:47', '2026-06-11 15:04:47', NULL, NULL),
-(11, 'coba dulu', 'coba@gmail.com', '456789219872', '$2y$10$LD7wH75zwMbblCoxi.rV/.gbsZMTFvneX3.5nJl7rdQZIQvdTcjny', 'user', '2026-06-12 06:46:48', '2026-06-12 06:47:16', NULL, NULL);
+(1, 'Owner', 'Owner@gmail.com', '082337236078', '$2a$10$xJDlvzCXInrdLxHAahiv1O8ZI21vX5DwHAfv7AAWCo/mepzgW7.yW', 'head_admin', '2026-04-05 05:26:39', '2026-04-05 06:26:50', NULL, NULL),
+
 
 --
 -- Indexes for dumped tables
@@ -704,7 +694,8 @@ ALTER TABLE `invoices`
 ALTER TABLE `messages`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_messages_user` (`user_id`),
-  ADD KEY `idx_messages_replied_by` (`replied_by`);
+  ADD KEY `idx_messages_replied_by` (`replied_by`),
+  ADD KEY `idx_messages_status_created` (`status`,`created_at`);
 
 --
 -- Indexes for table `orders`
@@ -713,7 +704,8 @@ ALTER TABLE `orders`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `order_code` (`order_code`),
   ADD KEY `user_id` (`user_id`),
-  ADD KEY `address_id` (`address_id`);
+  ADD KEY `address_id` (`address_id`),
+  ADD KEY `idx_orders_status_payment_created` (`order_status`,`payment_status`,`created_at`);
 
 --
 -- Indexes for table `order_items`
@@ -738,7 +730,8 @@ ALTER TABLE `products`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `slug` (`slug`),
   ADD KEY `brand_id` (`brand_id`),
-  ADD KEY `category_id` (`category_id`);
+  ADD KEY `category_id` (`category_id`),
+  ADD KEY `idx_products_active_category_brand` (`is_active`,`category_id`,`brand_id`);
 
 --
 -- Indexes for table `product_images`
@@ -766,7 +759,8 @@ ALTER TABLE `shipping_rates`
 ALTER TABLE `stock_movements`
   ADD PRIMARY KEY (`id`),
   ADD KEY `product_id` (`product_id`),
-  ADD KEY `idx_stock_movements_created_by` (`created_by`);
+  ADD KEY `idx_stock_movements_created_by` (`created_by`),
+  ADD KEY `idx_stock_movements_product_created` (`product_id`,`created_at`);
 
 --
 -- Indexes for table `users`
@@ -895,7 +889,7 @@ ALTER TABLE `addresses`
 -- Constraints for table `admin_logs`
 --
 ALTER TABLE `admin_logs`
-  ADD CONSTRAINT `admin_logs_ibfk_1` FOREIGN KEY (`admin_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `admin_logs_ibfk_1` FOREIGN KEY (`admin_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT;
 
 --
 -- Constraints for table `carts`
@@ -929,6 +923,21 @@ ALTER TABLE `messages`
 ALTER TABLE `orders`
   ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`address_id`) REFERENCES `addresses` (`id`);
+
+ALTER TABLE `products`
+  ADD CONSTRAINT `fk_products_brand` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`) ON DELETE RESTRICT,
+  ADD CONSTRAINT `fk_products_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT;
+ALTER TABLE `product_images`
+  ADD CONSTRAINT `fk_product_images_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE;
+ALTER TABLE `order_items`
+  ADD CONSTRAINT `fk_order_items_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_order_items_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL;
+ALTER TABLE `payment_confirmations`
+  ADD CONSTRAINT `fk_payment_confirmations_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_payment_confirmations_verified_by` FOREIGN KEY (`verified_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+ALTER TABLE `stock_movements`
+  ADD CONSTRAINT `fk_stock_movements_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_stock_movements_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -4,8 +4,8 @@ use App\Services\UploadService;
 $title = 'Tambah Produk';
 require_admin();
 
-$brands = $pdo->query('SELECT * FROM brands ORDER BY name ASC')->fetchAll();
-$categories = $pdo->query('SELECT * FROM categories ORDER BY name ASC')->fetchAll();
+$brands = $pdo->query('SELECT id,name FROM brands ORDER BY name ASC')->fetchAll();
+$categories = $pdo->query('SELECT id,name FROM categories ORDER BY name ASC')->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -43,18 +43,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $productId = (int) $pdo->lastInsertId();
 
-        $extraImages = UploadService::uploadMultipleImages($_FILES['gallery'], UPLOAD_PRODUCT_DIR);
+        $extraImages = UploadService::uploadMultipleImages($_FILES['gallery'] ?? [], UPLOAD_PRODUCT_DIR);
         foreach ($extraImages as $index => $galleryImage) {
             $pdo->prepare('INSERT INTO product_images(product_id,image,is_primary) VALUES(?,?,?)')
                 ->execute([$productId, $galleryImage, $index === 0 ? 1 : 0]);
         }
 
-        admin_log('Menambahkan brand', ['name' => $name, 'description' => $description]);
+        admin_log('Menambahkan produk', ['product_id' => $productId, 'name' => $name, 'description' => $description]);
 
         flash('success', 'Produk berhasil ditambahkan.');
         redirect('/admin/products');
     } catch (Throwable $e) {
-        flash('error', $e->getMessage());
+        error_log('Product creation failed: ' . $e->getMessage());
+        flash('error', $e instanceof RuntimeException ? $e->getMessage() : 'Produk gagal disimpan.');
         redirect('/admin/products/create');
     }
 }
@@ -64,8 +65,8 @@ require BASE_PATH . '/views/layouts/admin_header.php';
 <h1>Tambah Produk</h1>
 <form method="post" enctype="multipart/form-data" class="card form-grid">
     <?= csrf_input() ?>
-    <label>Brand<select name="brand_id" required><?php foreach ($brands as $b): ?><option value="<?= $b['id'] ?>"><?= e($b['name']) ?></option><?php endforeach; ?></select></label>
-    <label>Kategori<select name="category_id" required><?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>"><?= e($c['name']) ?></option><?php endforeach; ?></select></label>
+    <label>Brand<select name="brand_id" required><?php foreach ($brands as $b): ?><option value="<?= (int)$b['id'] ?>"><?= e($b['name']) ?></option><?php endforeach; ?></select></label>
+    <label>Kategori<select name="category_id" required><?php foreach ($categories as $c): ?><option value="<?= (int)$c['id'] ?>"><?= e($c['name']) ?></option><?php endforeach; ?></select></label>
     <label>Nama Produk<input type="text" name="name" required></label>
     <label>SKU<input type="text" name="sku"></label>
     <label>Harga<input type="number" name="price" required></label>

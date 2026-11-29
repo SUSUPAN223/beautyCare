@@ -5,7 +5,7 @@ class Cart extends BaseModel
 {
     public function findByUser(int $userId): ?array
     {
-        $stmt = $this->db->prepare('SELECT * FROM carts WHERE user_id = ? LIMIT 1');
+        $stmt = $this->db->prepare('SELECT id,user_id,created_at FROM carts WHERE user_id = ? LIMIT 1');
         $stmt->execute([$userId]);
         return $stmt->fetch() ?: null;
     }

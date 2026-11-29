@@ -1,39 +1,7 @@
 </main>
 
-<footer class="site-footer" id="contact">
-    <div class="container footer-wrap">
-        <div class="footer-grid">
-            <div class="footer-col">
-                <h3>Beauty Care</h3>
-                <p>
-                    Skincare berkualitas dengan bahan alami untuk membantu kulit tampil sehat,
-                    cerah, dan glowing setiap hari.
-                </p>
-            </div>
+<?php require BASE_PATH . '/views/layouts/partials/footer_content.php'; ?>
 
-            <div class="footer-col">
-                <h4>Contact</h4>
-                <p>Email: <a href="mailto:contact@glowe.com">contact@glowe.com</a></p>
-                <p>Alamat: Telang, Bangkalan, Jawa Timur</p>
-            </div>
-
-            <div class="footer-col">
-                <h4>WhatsApp</h4>
-                <p>Butuh bantuan? Hubungi kami via WhatsApp:</p>
-                <p>
-                    <a href="https://wa.me/<?= WHATSAPP_NUMBER ?>" target="_blank" class="wa-link">
-                        WA: <?= WHATSAPP_NUMBER ?>
-                    </a>
-                </p>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>© <?= date('Y') ?> Glowé. All rights reserved.</p>
-        </div>
-    </div>
-</footer>
-
-<script src="<?= BASE_URL ?>/assets/js/app.js"></script>
+<?php if (($_GET['url'] ?? '') === '/blog'): ?><script src="<?= e(BASE_URL) ?>/assets/js/app.js" defer></script><?php endif; ?>
 </body>
 </html>

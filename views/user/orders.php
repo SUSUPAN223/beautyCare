@@ -2,9 +2,9 @@
 $title = 'Pesanan Saya';
 require_login();
 
-$stmt = $pdo->prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC');
-$stmt->execute([current_user_id()]);
-$orders = $stmt->fetchAll();
+$page = max(1, (int)($_GET['page'] ?? 1));
+$result = (new \App\Models\Order($pdo))->byUser((int)current_user_id(), $page);
+$orders = $result['data'];
 
 require BASE_PATH . '/views/layouts/header.php';
 ?>
@@ -35,14 +35,14 @@ require BASE_PATH . '/views/layouts/header.php';
                     <td><?= e($order['order_status']) ?></td>
                     <td><?= e($order['payment_status']) ?></td>
                     <td>
-                        <a href="<?= BASE_URL ?>/user/order-detail?id=<?= $order['id'] ?>">Detail</a> |
-                        <a href="<?= BASE_URL ?>/user/invoice?id=<?= $order['id'] ?>">Invoice</a>
+                        <a href="<?= e(BASE_URL) ?>/user/order-detail?id=<?= (int)$order['id'] ?>">Detail</a> |
+                        <a href="<?= e(BASE_URL) ?>/user/invoice?id=<?= (int)$order['id'] ?>">Invoice</a>
 
                         <?php if ($order['order_status'] === 'shipped'): ?>
                             |
-                            <form method="post" action="<?= BASE_URL ?>/order/confirm" style="display:inline;">
+                            <form method="post" action="<?= e(BASE_URL) ?>/order/confirm" style="display:inline;">
                                 <?= csrf_input() ?>
-                                <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
+                                <input type="hidden" name="order_id" value="<?= (int)$order['id'] ?>">
                                 <button class="btn btn-sm" onclick="return confirm('Yakin pesanan sudah diterima?')">
                                     Pesanan Diterima
                                 </button>
@@ -62,5 +62,7 @@ require BASE_PATH . '/views/layouts/header.php';
         </tbody>
     </table>
 </div>
+
+<?php pagination_links($page, $result['pages'], '/user/orders'); ?>
 
 <?php require BASE_PATH . '/views/layouts/footer.php'; ?>

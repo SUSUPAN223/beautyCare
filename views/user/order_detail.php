@@ -6,7 +6,7 @@ use App\Services\UploadService;
 
 $id = (int) ($_GET['id'] ?? 0);
 
-$stmt = $pdo->prepare('SELECT * FROM orders WHERE id = ? AND user_id = ? LIMIT 1');
+$stmt = $pdo->prepare('SELECT o.id,o.user_id,o.order_code,o.address_id,o.subtotal,o.shipping_cost,o.total,o.payment_method,o.payment_status,o.order_status,o.tracking_number,o.courier,o.shipping_service,o.notes,o.received_confirmed_at,o.created_at,o.recipient_name_snapshot,o.phone_snapshot,o.address_line_snapshot,o.city_snapshot,o.province_snapshot,o.postal_code_snapshot,COALESCE(o.recipient_name_snapshot,a.recipient_name) recipient_name,COALESCE(o.phone_snapshot,a.phone) phone,COALESCE(o.address_line_snapshot,a.address_line) address_line,COALESCE(o.city_snapshot,a.city) city,COALESCE(o.province_snapshot,a.province) province,COALESCE(o.postal_code_snapshot,a.postal_code) postal_code FROM orders o LEFT JOIN addresses a ON a.id=o.address_id WHERE o.id=? AND o.user_id=? LIMIT 1');
 $stmt->execute([$id, current_user_id()]);
 $order = $stmt->fetch();
 
@@ -14,8 +14,8 @@ if (!$order) {
     die('Order tidak ditemukan.');
 }
 
-$itemStmt = $pdo->prepare('SELECT * FROM order_items WHERE order_id = ?');
-$itemStmt->execute([$id]);
+$itemStmt = $pdo->prepare('SELECT oi.product_name,oi.qty,oi.product_price,oi.line_total FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.order_id = ? AND o.user_id = ?');
+$itemStmt->execute([$id, current_user_id()]);
 $items = $itemStmt->fetchAll();
 
 $method = $order['payment_method'] ?? '';
@@ -38,9 +38,16 @@ $orderStatus = strtolower(trim($order['order_status'] ?? 'new'));
 $receivedConfirmedAt = $order['received_confirmed_at'] ?? '';
 
 $trackingUrl = '';
-
-if ($trackingNumber && $orderStatus !== 'cancelled') {
-    $trackingUrl = 'https://cekresi.com/?noresi=' . urlencode($trackingNumber);
+$trackingProviders = [
+    'jne' => 'https://www.jne.co.id/en/tracking/trace',
+    'jnt' => 'https://www.jet.co.id/track',
+    'j&t' => 'https://www.jet.co.id/track',
+    'sicepat' => 'https://www.sicepat.com/checkAWB',
+    'pos indonesia' => 'https://www.posindonesia.co.id/id/tracking',
+];
+$courierKey = strtolower(trim((string)$courier));
+if ($trackingNumber !== '' && $orderStatus !== 'cancelled' && isset($trackingProviders[$courierKey])) {
+    $trackingUrl = $trackingProviders[$courierKey];
 }
 
 $trackingSteps = [
@@ -62,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
     if (isset($_POST['confirm_received'])) {
-        if (!in_array($orderStatus, ['shipped', 'in_transit'], true)) {
+        if (!in_array($orderStatus, ['shipped', 'in_transit'], true) || ($order['payment_status'] !== 'paid' && $order['payment_method'] !== 'cod')) {
             flash('error', 'Pesanan belum bisa dikonfirmasi sampai.');
             redirect('/user/order-detail?id=' . $id);
         }
@@ -72,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             SET 
                 order_status = 'completed',
                 received_confirmed_at = NOW()
-            WHERE id = ? AND user_id = ?
+            WHERE id = ? AND user_id = ? AND order_status IN ('shipped','in_transit')
         ")->execute([$id, current_user_id()]);
 
         flash('success', 'Terima kasih, pesanan telah dikonfirmasi diterima.');
@@ -81,10 +88,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $senderName = trim($_POST['sender_name'] ?? '');
     $bankName = trim($_POST['bank_name'] ?? '');
-    $amount = (float) ($_POST['transfer_amount'] ?? 0);
+    $amountInput = trim($_POST['transfer_amount'] ?? '');
+    if ($senderName === '' || $bankName === '' || !preg_match('/^\d+(\.\d{1,2})?$/', $amountInput)) {
+        flash('error', 'Informasi pembayaran tidak valid.');
+        redirect('/user/order-detail?id=' . $id);
+    }
+    $amount = (float)$amountInput;
+
+    if (in_array($order['payment_status'], ['paid', 'waiting_verification'], true) || $order['payment_method'] === 'cod') {
+        flash('error', 'Pembayaran sudah dikonfirmasi/diproses atau pesanan menggunakan COD.');
+        redirect('/user/order-detail?id=' . $id);
+    }
 
     try {
-        $proof = UploadService::uploadImage($_FILES['proof_image'], UPLOAD_PAYMENT_DIR);
+        $pdo->beginTransaction();
+        $lockOrder = $pdo->prepare('SELECT payment_status,payment_method FROM orders WHERE id=? AND user_id=? FOR UPDATE');
+        $lockOrder->execute([$id, (int)current_user_id()]);
+        $lockedOrder = $lockOrder->fetch();
+        if (!$lockedOrder || !in_array($lockedOrder['payment_status'], ['pending', 'rejected'], true) || $lockedOrder['payment_method'] === 'cod') throw new RuntimeException('Pesanan sudah tidak dapat menerima bukti pembayaran.');
+        $existingProof = $pdo->prepare("SELECT id FROM payment_confirmations WHERE order_id=? AND verification_status='pending' FOR UPDATE");
+        $existingProof->execute([$id]);
+        if ($existingProof->fetch()) throw new RuntimeException('Bukti pembayaran sedang menunggu verifikasi.');
+        $proof = UploadService::uploadImage($_FILES['proof_image'] ?? [], UPLOAD_PAYMENT_DIR);
 
         $ins = $pdo->prepare('
             INSERT INTO payment_confirmations(
@@ -98,13 +123,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ');
         $ins->execute([$id, $senderName, $bankName, $amount, $proof, 'pending']);
 
-        $pdo->prepare("UPDATE orders SET payment_status = 'waiting_verification' WHERE id = ?")
-            ->execute([$id]);
+        $statusUpdate = $pdo->prepare("UPDATE orders SET payment_status = 'waiting_verification' WHERE id = ? AND user_id = ? AND payment_status IN ('pending','rejected')");
+        $statusUpdate->execute([$id, current_user_id()]);
+        if ($statusUpdate->rowCount() !== 1) throw new RuntimeException('Status pembayaran berubah. Coba muat ulang pesanan.');
+        $pdo->commit();
 
         flash('success', 'Bukti pembayaran berhasil diupload.');
         redirect('/user/order-detail?id=' . $id);
     } catch (Throwable $e) {
-        flash('error', $e->getMessage());
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('Payment proof upload failed: ' . $e->getMessage());
+        flash('error', $e instanceof RuntimeException ? $e->getMessage() : 'Upload bukti pembayaran gagal.');
         redirect('/user/order-detail?id=' . $id);
     }
 }
@@ -285,7 +314,7 @@ require BASE_PATH . '/views/layouts/header.php';
         <p>Scan QRIS untuk melakukan pembayaran.</p>
         <p>
             <img 
-                src="<?= BASE_URL ?>/assets/img/qr_link_gambar.png" 
+                src="<?= e(BASE_URL) ?>/assets/img/qr_link_gambar.png"
                 alt="QRIS" 
                 style="max-width:220px;border-radius:12px;border:1px solid #eee;padding:10px;background:#fff;"
             >
@@ -295,7 +324,7 @@ require BASE_PATH . '/views/layouts/header.php';
     <?php endif; ?>
 
     <p>
-        <a class="btn btn-outline" target="_blank" href="<?= whatsapp_order_url($order['order_code'], (float) $order['total']) ?>">
+        <a class="btn btn-outline" target="_blank" rel="noopener" href="<?= e(whatsapp_order_url($order['order_code'], (float) $order['total'])) ?>">
             Hubungi Admin via WhatsApp
         </a>
     </p>

@@ -398,7 +398,7 @@ require BASE_PATH . '/views/layouts/header.php';
 
         <p class="forgot-back">
           Ingat password?
-          <a href="<?= BASE_URL ?>/login">Kembali ke login</a>
+          <a href="<?= e(BASE_URL) ?>/login">Kembali ke login</a>
         </p>
       </div>
     </div>

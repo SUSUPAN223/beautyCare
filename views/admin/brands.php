@@ -41,7 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('success', 'Brand dan semua produk di dalamnya berhasil dihapus.');
 
         } catch (PDOException $e) {
-            flash('error', 'Gagal menghapus: ' . $e->getMessage());
+            error_log('Brand deletion failed: ' . $e->getMessage());
+            flash('error', 'Brand tidak dapat dihapus karena masih digunakan.');
         }
     }
 
@@ -95,11 +96,11 @@ require BASE_PATH . '/views/layouts/admin_header.php';
                         <td><?= e($brand['name']) ?></td>
                         <td><?= e($brand['description']) ?></td>
                         <td>
-                            <a href="<?= BASE_URL ?>/admin/brands?edit=<?= $brand['id'] ?>">Edit</a>
+                            <a href="<?= e(BASE_URL) ?>/admin/brands?edit=<?= (int)$brand['id'] ?>">Edit</a>
                             <form method="post" class="inline-form" style="display:inline-flex">
                                 <?= csrf_input() ?>
                                 <input type="hidden" name="action" value="delete">
-                                <input type="hidden" name="id" value="<?= $brand['id'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$brand['id'] ?>">
                                 <button class="btn btn-danger btn-sm" data-confirm="Hapus brand ini?">Hapus</button>
                             </form>
                         </td>

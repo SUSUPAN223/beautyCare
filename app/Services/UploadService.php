@@ -8,6 +8,12 @@ class UploadService
 {
     public static function uploadImage(array $file, string $destinationDir, array $allowedExt = ['jpg', 'jpeg', 'png', 'webp']): ?string
     {
+        $allowedDirectories = [rtrim(UPLOAD_PRODUCT_DIR, '/\\'), rtrim(UPLOAD_PAYMENT_DIR, '/\\')];
+        $normalizedDestination = rtrim(str_replace('\\', '/', $destinationDir), '/');
+        $normalizedAllowed = array_map(static fn(string $directory): string => rtrim(str_replace('\\', '/', $directory), '/'), $allowedDirectories);
+        if (!in_array($normalizedDestination, $normalizedAllowed, true)) {
+            throw new \RuntimeException('Direktori upload tidak diizinkan.');
+        }
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
             return null;
         }
@@ -20,10 +26,20 @@ class UploadService
             throw new \RuntimeException('Ukuran file maksimal 2MB.');
         }
 
+        if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+            throw new \RuntimeException('File upload tidak valid.');
+        }
+
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 
         if (!in_array($ext, $allowedExt, true)) {
             throw new \RuntimeException('Format file tidak didukung.');
+        }
+
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $mimeByExt = ['jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'];
+        if (!isset($mimeByExt[$ext]) || $mimeByExt[$ext] !== $mime || @getimagesize($file['tmp_name']) === false) {
+            throw new \RuntimeException('Isi file bukan gambar yang valid.');
         }
 
         if (
@@ -31,13 +47,13 @@ class UploadService
             !empty($_ENV['CLOUDINARY_API_KEY']) &&
             !empty($_ENV['CLOUDINARY_API_SECRET'])
         ) {
-            return self::uploadToCloudinary($file, $destinationDir);
+            return self::uploadToCloudinary($file, $destinationDir, $ext);
         }
 
         return self::uploadToLocal($file, $destinationDir, $ext);
     }
 
-    private static function uploadToCloudinary(array $file, string $destinationDir): string
+    private static function uploadToCloudinary(array $file, string $destinationDir, string $ext): string
     {
         $cloudinary = new Cloudinary([
             'cloud' => [
@@ -50,19 +66,15 @@ class UploadService
             ],
         ]);
 
-        $folder = 'beauty-care';
-
-        if (str_contains($destinationDir, 'payments')) {
-            $folder = 'beauty-care/payments';
-        }
-
-        if (str_contains($destinationDir, 'products')) {
-            $folder = 'beauty-care/products';
-        }
+        $folder = rtrim(str_replace('\\', '/', $destinationDir), '/') === rtrim(str_replace('\\', '/', UPLOAD_PAYMENT_DIR), '/')
+            ? 'beauty-care/payments'
+            : 'beauty-care/products';
 
         $result = $cloudinary->uploadApi()->upload($file['tmp_name'], [
             'folder' => $folder,
             'resource_type' => 'image',
+            'public_id' => bin2hex(random_bytes(24)),
+            'format' => $ext,
         ]);
 
         return $result['secure_url'];
@@ -71,10 +83,10 @@ class UploadService
     private static function uploadToLocal(array $file, string $destinationDir, string $ext): string
     {
         if (!is_dir($destinationDir)) {
-            mkdir($destinationDir, 0777, true);
+            mkdir($destinationDir, 0750, true);
         }
 
-        $filename = uniqid('img_', true) . '.' . $ext;
+        $filename = bin2hex(random_bytes(24)) . '.' . $ext;
         $target = rtrim($destinationDir, '/') . '/' . $filename;
 
         if (!move_uploaded_file($file['tmp_name'], $target)) {
@@ -92,6 +104,7 @@ class UploadService
             return $uploaded;
         }
 
+        if (count($files['name']) > 10) throw new \RuntimeException('Maksimal 10 gambar per unggahan.');
         foreach ($files['name'] as $index => $name) {
             if (!$name) {
                 continue;

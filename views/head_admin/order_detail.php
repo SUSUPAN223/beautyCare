@@ -1,0 +1,11 @@
+<?php
+require_head_admin();
+if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest') { http_response_code(404); exit; }
+$id=(int)($_GET['id']??0);
+$stmt=$pdo->prepare("SELECT id,order_code,recipient_name_snapshot,phone_snapshot,address_line_snapshot,city_snapshot,province_snapshot,postal_code_snapshot,subtotal,shipping_cost,total,payment_method,payment_status,order_status,tracking_number,courier,created_at FROM orders WHERE id=? AND payment_status='paid' LIMIT 1");
+$stmt->execute([$id]);$order=$stmt->fetch();
+if(!$order){http_response_code(404);echo '<p>Pesanan tidak ditemukan.</p>';exit;}
+$items=$pdo->prepare('SELECT product_name,qty,product_price,line_total FROM order_items WHERE order_id=? ORDER BY id');$items->execute([$id]);
+?>
+<div class="exec-detail-grid"><div><small>KODE ORDER</small><strong><?= e($order['order_code']) ?></strong></div><div><small>WAKTU TRANSAKSI</small><strong><?= e(date('d M Y · H:i',strtotime($order['created_at']))) ?></strong></div><div><small>PELANGGAN</small><strong><?= e($order['recipient_name_snapshot']) ?></strong></div><div><small>TELEPON</small><strong><?= e($order['phone_snapshot']) ?></strong></div><div class="wide"><small>ALAMAT PENGIRIMAN</small><strong><?= e($order['address_line_snapshot']) ?>, <?= e($order['city_snapshot']) ?>, <?= e($order['province_snapshot']) ?> <?= e($order['postal_code_snapshot']) ?></strong></div><div><small>PEMBAYARAN</small><strong><?= e(ucwords(str_replace('_',' ',$order['payment_method']))) ?> · <?= e($order['payment_status']) ?></strong></div><div><small>STATUS ORDER</small><strong><?= e(ucwords(str_replace('_',' ',$order['order_status']))) ?></strong></div></div>
+<h3 class="exec-detail-title">Barang dalam pesanan</h3><div class="exec-detail-items"><?php foreach($items->fetchAll() as $item): ?><div><span><?= e($item['product_name']) ?> × <?= (int)$item['qty'] ?></span><strong><?= rupiah($item['line_total']) ?></strong></div><?php endforeach; ?></div><div class="exec-detail-totals"><div><span>Subtotal</span><strong><?= rupiah($order['subtotal']) ?></strong></div><div><span>Ongkir</span><strong><?= rupiah($order['shipping_cost']) ?></strong></div><div class="grand"><span>Total terbayar</span><strong><?= rupiah($order['total']) ?></strong></div></div>

@@ -4,7 +4,7 @@ require_login();
 
 $id = (int) ($_GET['id'] ?? 0);
 
-$stmt = $pdo->prepare('SELECT * FROM addresses WHERE id = ? AND user_id = ? LIMIT 1');
+$stmt = $pdo->prepare('SELECT id,recipient_name,phone,address_line,city,province,postal_code,notes,is_default FROM addresses WHERE id = ? AND user_id = ? LIMIT 1');
 $stmt->execute([$id, current_user_id()]);
 $address = $stmt->fetch();
 

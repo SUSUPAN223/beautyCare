@@ -10,6 +10,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirm = $_POST['password_confirmation'] ?? '';
 
+    if (strlen($name) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8 || strlen($password) > 4096) {
+        flash('error', 'Data registrasi tidak valid. Password minimal 8 karakter.');
+        redirect('/register');
+    }
+
     if ($password !== $confirm) {
         flash('error', 'Konfirmasi password tidak sama.');
         redirect('/register');
@@ -22,8 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('/register');
     }
 
-    $stmt = $pdo->prepare('INSERT INTO users(name,email,phone,password,role) VALUES(?,?,?,?,?)');
-    $stmt->execute([$name, $email, $phone, password_hash($password, PASSWORD_DEFAULT), 'user']);
+    $stmt = $pdo->prepare("INSERT INTO users(name,email,phone,password,role) VALUES(?,?,?,?,'user')");
+    $stmt->execute([$name, $email, $phone, password_hash($password, PASSWORD_DEFAULT)]);
     flash('success', 'Register berhasil. Silakan login.');
     redirect('/login');
 }

@@ -38,19 +38,22 @@ class OrderController
             redirect('/user/orders');
         }
 
-        $order = $this->orders->find($orderId);
+        $order = $this->orders->findForUser($orderId, (int)$userId);
 
-        if (!$order || (int) $order['user_id'] !== (int) $userId) {
+        if (!$order) {
             flash('error', 'Pesanan tidak ditemukan atau bukan milik kamu.');
             redirect('/user/orders');
         }
 
-        if ($order['order_status'] !== 'shipped') {
+        if ($order['order_status'] !== 'shipped' || ($order['payment_status'] !== 'paid' && $order['payment_method'] !== 'cod')) {
             flash('error', 'Pesanan belum bisa dikonfirmasi karena statusnya belum dikirim.');
             redirect('/user/orders');
         }
 
-        $this->orders->updateStatus($orderId, 'completed');
+        if (!$this->orders->updateStatusForUser($orderId, (int) $userId, 'completed')) {
+            flash('error', 'Status pesanan berubah. Muat ulang daftar pesanan.');
+            redirect('/user/orders');
+        }
 
         flash('success', 'Pesanan berhasil dikonfirmasi. Status pesanan sudah berubah menjadi selesai.');
         redirect('/user/orders');

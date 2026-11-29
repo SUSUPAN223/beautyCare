@@ -12,7 +12,7 @@ class CartItem extends BaseModel
 
     public function findOne(int $cartId, int $productId): ?array
     {
-        $stmt = $this->db->prepare('SELECT * FROM cart_items WHERE cart_id = ? AND product_id = ? LIMIT 1');
+        $stmt = $this->db->prepare('SELECT id,cart_id,product_id,qty,price_at_added,line_total FROM cart_items WHERE cart_id = ? AND product_id = ? LIMIT 1');
         $stmt->execute([$cartId, $productId]);
         return $stmt->fetch() ?: null;
     }

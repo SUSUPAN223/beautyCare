@@ -1,3 +1,7 @@
+Options -Indexes
+<FilesMatch "^(\.env|\.gitignore|composer\.(json|lock)|.*\.sql|.*\.ini|.*\.log)$">
+    Require all denied
+</FilesMatch>
 RewriteEngine On
 
 RewriteCond %{REQUEST_FILENAME} !-f

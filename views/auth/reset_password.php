@@ -372,7 +372,7 @@ require BASE_PATH . '/views/layouts/header.php';
               Silakan buat link reset password baru.
             </p>
 
-            <a class="btn" href="<?= BASE_URL ?>/forgot-password">
+            <a class="btn" href="<?= e(BASE_URL) ?>/forgot-password">
               <i class="fa-solid fa-rotate-right"></i>
               Buat Link Reset Password
             </a>
@@ -431,7 +431,7 @@ require BASE_PATH . '/views/layouts/header.php';
 
         <p class="reset-back">
           Ingat password?
-          <a href="<?= BASE_URL ?>/login">Kembali ke login</a>
+          <a href="<?= e(BASE_URL) ?>/login">Kembali ke login</a>
         </p>
       </div>
     </div>

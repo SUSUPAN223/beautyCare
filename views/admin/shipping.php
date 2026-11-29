@@ -39,12 +39,12 @@ $editId = (int) ($_GET['edit'] ?? 0);
 $editRate = null;
 
 if ($editId > 0) {
-    $stmt = $pdo->prepare('SELECT * FROM shipping_rates WHERE id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id,label,city,cost,is_active FROM shipping_rates WHERE id = ? LIMIT 1');
     $stmt->execute([$editId]);
     $editRate = $stmt->fetch();
 }
 
-$rates = $pdo->query('SELECT * FROM shipping_rates ORDER BY id DESC')->fetchAll();
+$rates = $pdo->query('SELECT id,label,city,cost,is_active FROM shipping_rates ORDER BY id DESC')->fetchAll();
 
 require BASE_PATH . '/views/layouts/admin_header.php';
 ?>
@@ -53,7 +53,7 @@ require BASE_PATH . '/views/layouts/admin_header.php';
     <form method="post" class="card form-grid">
         <?= csrf_input() ?>
         <input type="hidden" name="action" value="<?= $editRate ? 'update' : 'create' ?>">
-        <input type="hidden" name="id" value="<?= $editRate['id'] ?? 0 ?>">
+        <input type="hidden" name="id" value="<?= (int)($editRate['id'] ?? 0) ?>">
 
         <label>Label
             <input type="text" name="label" value="<?= e($editRate['label'] ?? '') ?>" required>
@@ -94,11 +94,11 @@ require BASE_PATH . '/views/layouts/admin_header.php';
                         <td><?= rupiah($rate['cost']) ?></td>
                         <td><?= $rate['is_active'] ? 'Aktif' : 'Nonaktif' ?></td>
                         <td>
-                            <a href="<?= BASE_URL ?>/admin/shipping?edit=<?= $rate['id'] ?>">Edit</a>
+                            <a href="<?= e(BASE_URL) ?>/admin/shipping?edit=<?= (int)$rate['id'] ?>">Edit</a>
                             <form method="post" class="inline-form" style="display:inline-flex">
                                 <?= csrf_input() ?>
                                 <input type="hidden" name="action" value="delete">
-                                <input type="hidden" name="id" value="<?= $rate['id'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$rate['id'] ?>">
                                 <button class="btn btn-danger btn-sm" data-confirm="Hapus ongkir ini?">Hapus</button>
                             </form>
                         </td>

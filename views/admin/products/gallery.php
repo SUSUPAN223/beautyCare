@@ -6,7 +6,7 @@ require_admin();
 
 $productId = (int) ($_GET['id'] ?? 0);
 
-$productStmt = $pdo->prepare('SELECT * FROM products WHERE id = ? LIMIT 1');
+$productStmt = $pdo->prepare('SELECT id,name FROM products WHERE id = ? LIMIT 1');
 $productStmt->execute([$productId]);
 $product = $productStmt->fetch();
 
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'upload') {
         try {
-            $images = UploadService::uploadMultipleImages($_FILES['gallery'], UPLOAD_PRODUCT_DIR);
+            $images = UploadService::uploadMultipleImages($_FILES['gallery'] ?? [], UPLOAD_PRODUCT_DIR);
             foreach ($images as $index => $img) {
                 $pdo->prepare('INSERT INTO product_images(product_id,image,is_primary) VALUES(?,?,?)')
                     ->execute([$productId, $img, 0]);
@@ -28,14 +28,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             admin_log('Upload gallery product', ['product_id' => $productId, 'count' => count($images)]);
             flash('success', 'Gallery berhasil ditambahkan.');
         } catch (Throwable $e) {
-            flash('error', $e->getMessage());
+            error_log('Gallery upload failed: ' . $e->getMessage());
+            flash('error', $e instanceof RuntimeException ? $e->getMessage() : 'Gallery gagal diunggah.');
         }
         redirect('/admin/products/gallery?id=' . $productId);
     }
 
     if ($action === 'delete-image') {
         $imageId = (int) ($_POST['image_id'] ?? 0);
-        $imgStmt = $pdo->prepare('SELECT * FROM product_images WHERE id = ? AND product_id = ? LIMIT 1');
+        $imgStmt = $pdo->prepare('SELECT id,image,is_primary FROM product_images WHERE id = ? AND product_id = ? LIMIT 1');
         $imgStmt->execute([$imageId, $productId]);
         $img = $imgStmt->fetch();
 
@@ -59,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$galleryStmt = $pdo->prepare('SELECT * FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, id ASC');
+$galleryStmt = $pdo->prepare('SELECT id,image,is_primary FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, id ASC');
 $galleryStmt->execute([$productId]);
 $gallery = $galleryStmt->fetchAll();
 
@@ -81,20 +82,20 @@ require BASE_PATH . '/views/layouts/admin_header.php';
 <div class="grid products-grid">
     <?php foreach ($gallery as $img): ?>
         <div class="card">
-            <img class="product-thumb" src="<?= BASE_URL ?>/uploads/products/<?= e($img['image']) ?>" alt="gallery">
+            <img class="product-thumb" loading="lazy" decoding="async" src="<?= e(BASE_URL) ?>/uploads/products/<?= e($img['image']) ?>" alt="gallery" width="320" height="240">
             <p><?= $img['is_primary'] ? '<strong>Primary</strong>' : 'Gallery' ?></p>
             <div class="inline-form">
                 <form method="post">
                     <?= csrf_input() ?>
                     <input type="hidden" name="action" value="make-primary">
-                    <input type="hidden" name="image_id" value="<?= $img['id'] ?>">
+                    <input type="hidden" name="image_id" value="<?= (int)$img['id'] ?>">
                     <button class="btn btn-sm">Jadikan Primary</button>
                 </form>
 
                 <form method="post">
                     <?= csrf_input() ?>
                     <input type="hidden" name="action" value="delete-image">
-                    <input type="hidden" name="image_id" value="<?= $img['id'] ?>">
+                    <input type="hidden" name="image_id" value="<?= (int)$img['id'] ?>">
                     <button class="btn btn-danger btn-sm" data-confirm="Hapus gambar ini?">Hapus</button>
                 </form>
             </div>

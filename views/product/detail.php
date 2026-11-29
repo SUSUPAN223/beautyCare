@@ -4,7 +4,7 @@ use App\Controllers\CartController;
 $title = 'Product Detail';
 $slug = $_GET['slug'] ?? '';
 
-$stmt = $pdo->prepare("\n    SELECT p.*, b.name AS brand_name, c.name AS category_name\n    FROM products p\n    JOIN brands b ON b.id = p.brand_id\n    JOIN categories c ON c.id = p.category_id\n    WHERE p.slug = ?\n    LIMIT 1\n");
+$stmt = $pdo->prepare("\n    SELECT p.*, b.name AS brand_name, c.name AS category_name\n    FROM products p\n    JOIN brands b ON b.id = p.brand_id\n    LEFT JOIN categories c ON c.id = p.category_id\n    WHERE p.slug = ?\n    LIMIT 1\n");
 $stmt->execute([$slug]);
 $product = $stmt->fetch();
 
@@ -14,7 +14,7 @@ if (!$product) {
 
 $isExpired = !empty($product['expired_date']) && strtotime($product['expired_date']) < strtotime(date('Y-m-d'));
 
-$galleryStmt = $pdo->prepare('SELECT * FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, id ASC');
+$galleryStmt = $pdo->prepare('SELECT id,image,is_primary FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, id ASC');
 $galleryStmt->execute([$product['id']]);
 $gallery = $galleryStmt->fetchAll();
 
@@ -48,13 +48,13 @@ require BASE_PATH . '/views/layouts/header.php';
 <div class="card detail-grid">
     <div>
         <?php if ($product['image']): ?>
-            <img class="detail-image" src="<?= BASE_URL ?>/uploads/products/<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>">
+            <img class="detail-image" src="<?= e(BASE_URL) ?>/uploads/products/<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>">
         <?php endif; ?>
 
         <?php if ($gallery): ?>
             <div class="gallery-grid">
                 <?php foreach ($gallery as $img): ?>
-                    <img class="gallery-thumb" src="<?= BASE_URL ?>/uploads/products/<?= e($img['image']) ?>" alt="<?= e($product['name']) ?>">
+                    <img class="gallery-thumb" loading="lazy" decoding="async" src="<?= e(BASE_URL) ?>/uploads/products/<?= e($img['image']) ?>" alt="<?= e($product['name']) ?>">
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
@@ -92,7 +92,7 @@ require BASE_PATH . '/views/layouts/header.php';
                 <button class="btn">Tambah ke Keranjang</button>
             </form>
         <?php else: ?>
-            <p><a class="btn" href="<?= BASE_URL ?>/login">Login untuk membeli</a></p>
+            <p><a class="btn" href="<?= e(BASE_URL) ?>/login">Login untuk membeli</a></p>
         <?php endif; ?>
     </div>
 </div>

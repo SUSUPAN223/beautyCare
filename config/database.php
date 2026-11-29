@@ -19,5 +19,7 @@ $options = [
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $e) {
-    die('Koneksi database gagal: ' . $e->getMessage());
+    error_log('Database connection failure: ' . $e->getMessage());
+    http_response_code(503);
+    exit(env('APP_ENV', 'production') === 'local' ? 'Koneksi database gagal.' : 'Layanan sementara tidak tersedia.');
 }

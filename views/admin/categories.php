@@ -33,8 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             admin_log('Menghapus kategori', ['id' => $id]);
             flash('success', 'Kategori dihapus, produk terkait sekarang tidak berkategori.');
         } catch (PDOException $e) {
-            // Ini bakal munculin pesan kalau ternyata DB-nya masih nolak NULL
-            flash('error', 'Gagal: Pastikan database mengizinkan category_id kosong! (Error: ' . $e->getMessage() . ')');
+            error_log('Category deletion failed: ' . $e->getMessage());
+            flash('error', 'Kategori tidak dapat dihapus karena masih digunakan.');
         }
     }
 
@@ -81,11 +81,11 @@ require BASE_PATH . '/views/layouts/admin_header.php';
                     <tr>
                         <td><?= e($category['name']) ?></td>
                         <td>
-                            <a href="<?= BASE_URL ?>/admin/categories?edit=<?= $category['id'] ?>">Edit</a>
+                            <a href="<?= e(BASE_URL) ?>/admin/categories?edit=<?= (int)$category['id'] ?>">Edit</a>
                             <form method="post" class="inline-form" style="display:inline-flex">
                                 <?= csrf_input() ?>
                                 <input type="hidden" name="action" value="delete">
-                                <input type="hidden" name="id" value="<?= $category['id'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$category['id'] ?>">
                                 <button class="btn btn-danger btn-sm" data-confirm="Hapus kategori ini?">Hapus</button>
                             </form>
                         </td>

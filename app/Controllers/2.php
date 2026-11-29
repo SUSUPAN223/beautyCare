@@ -5,7 +5,7 @@ class PaymentController
 {
     public function verify($pdo, int $paymentId, string $notes = ''): void
     {
-        $stmt = $pdo->prepare('SELECT * FROM payment_confirmations WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id,order_id,verification_status FROM payment_confirmations WHERE id = ? LIMIT 1');
         $stmt->execute([$paymentId]);
         $payment = $stmt->fetch();
 
@@ -22,7 +22,7 @@ class PaymentController
 
     public function reject($pdo, int $paymentId, string $notes = ''): void
     {
-        $stmt = $pdo->prepare('SELECT * FROM payment_confirmations WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id,order_id,verification_status FROM payment_confirmations WHERE id = ? LIMIT 1');
         $stmt->execute([$paymentId]);
         $payment = $stmt->fetch();
 

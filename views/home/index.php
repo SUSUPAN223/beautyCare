@@ -1,16 +1,7 @@
 <?php
 $title = 'Home';
 
-$stmt = $pdo->query("
-    SELECT p.*, b.name AS brand_name
-    FROM products p
-    JOIN brands b ON b.id = p.brand_id
-    WHERE p.is_active = 1 
-    AND (p.expired_date IS NULL OR p.expired_date >= CURDATE())
-    ORDER BY p.id DESC
-    LIMIT 8
-");
-$products = $stmt->fetchAll();
+$products = (new \App\Models\Product($pdo))->allActive(8);
 
 $totalProducts = (int) $pdo->query("
     SELECT COUNT(*) FROM products 
@@ -57,7 +48,7 @@ require BASE_PATH . '/views/layouts/header.php';
 
     <div class="hero-media">
         <div class="hero-image-wrap">
-            <img src="<?= BASE_URL ?>/assets/img/1.jpg" alt="Beauty Care">
+            <img src="<?= e(BASE_URL) ?>/assets/img/1.jpg" alt="Beauty Care">
         </div>
     </div>
 </section>
@@ -132,7 +123,7 @@ require BASE_PATH . '/views/layouts/header.php';
     <div class="section-intro">
         <span class="hero-badge">Best Sellers</span>
         <h2>Our Popular Products</h2>
-        <p>Showing <?= count($products) ?> of <?= $totalProducts ?> products</p>
+        <p>Showing <?= (int)count($products) ?> of <?= (int)$totalProducts ?> products</p>
     </div>
 
     <div class="products-grid">
@@ -141,14 +132,16 @@ require BASE_PATH . '/views/layouts/header.php';
                 <?php if ($product['image']): ?>
                     <img
                         class="product-thumb"
-                        src="<?= BASE_URL ?>/uploads/products/<?= e($product['image']) ?>"
+                        src="<?= e(BASE_URL) ?>/uploads/products/<?= e($product['image']) ?>"
                         alt="<?= e($product['name']) ?>"
+                        loading="lazy" decoding="async" width="320" height="240"
                     >
                 <?php else: ?>
                     <img
                         class="product-thumb"
-                        src="<?= BASE_URL ?>/assets/img/1.jpg"
+                        src="<?= e(BASE_URL) ?>/assets/img/1.jpg"
                         alt="<?= e($product['name']) ?>"
+                        loading="lazy" decoding="async"
                     >
                 <?php endif; ?>
 
@@ -158,7 +151,7 @@ require BASE_PATH . '/views/layouts/header.php';
                 <strong class="product-price"><?= rupiah($product['price']) ?></strong>
 
                 <div class="product-action">
-                    <a class="btn btn-outline product-link" href="<?= BASE_URL ?>/product?slug=<?= e($product['slug']) ?>">
+                    <a class="btn btn-outline product-link" href="<?= e(BASE_URL) ?>/product?slug=<?= e($product['slug']) ?>">
                         Detail
                     </a>
                 </div>
@@ -167,7 +160,7 @@ require BASE_PATH . '/views/layouts/header.php';
     </div>
 
     <div class="show-all-wrap">
-        <a class="btn" href="<?= BASE_URL ?>/products">Show All Products</a>
+        <a class="btn" href="<?= e(BASE_URL) ?>/products">Show All Products</a>
     </div>
 </section>
 

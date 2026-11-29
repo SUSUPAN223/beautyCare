@@ -6,18 +6,18 @@ $id = (int) ($_GET['id'] ?? 0);
 
 $stmt = $pdo->prepare("
     SELECT 
-        o.*, 
+        o.id,o.user_id,o.address_id,o.subtotal,o.shipping_cost,o.total,o.order_code,o.order_status,o.payment_status,o.payment_method,o.tracking_number,o.courier,o.shipping_service,o.notes,o.created_at,o.received_confirmed_at,
         u.name AS user_name, 
         u.email, 
-        a.recipient_name, 
-        a.phone, 
-        a.address_line, 
-        a.city, 
-        a.province, 
-        a.postal_code
+        COALESCE(o.recipient_name_snapshot,a.recipient_name) AS recipient_name,
+        COALESCE(o.phone_snapshot,a.phone) AS phone,
+        COALESCE(o.address_line_snapshot,a.address_line) AS address_line,
+        COALESCE(o.city_snapshot,a.city) AS city,
+        COALESCE(o.province_snapshot,a.province) AS province,
+        COALESCE(o.postal_code_snapshot,a.postal_code) AS postal_code
     FROM orders o
     JOIN users u ON u.id = o.user_id
-    JOIN addresses a ON a.id = o.address_id
+    LEFT JOIN addresses a ON a.id = o.address_id
     WHERE o.id = ?
     LIMIT 1
 ");
@@ -37,9 +37,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $trackingNumber = trim($_POST['tracking_number'] ?? '');
     $courier        = trim($_POST['courier'] ?? '');
     $shippingCost   = (float) ($_POST['shipping_cost'] ?? $order['shipping_cost']);
+    if (!is_finite($shippingCost) || $shippingCost < 0) { flash('error', 'Tarif ongkir tidak valid.'); redirect('/admin/order-detail?id=' . $id); }
 
     if (!in_array($orderStatus, $allowedStatus, true)) {
         flash('error', 'Status order tidak valid.');
+        redirect('/admin/order-detail?id=' . $id);
+    }
+
+    $allowedTransitions = [
+        'new' => ['new', 'processed', 'cancelled'],
+        'processed' => ['processed', 'shipped', 'cancelled'],
+        'shipped' => ['shipped', 'in_transit', 'completed'],
+        'in_transit' => ['in_transit', 'completed'],
+        'completed' => ['completed'],
+        'cancelled' => ['cancelled'],
+    ];
+    if (!in_array($orderStatus, $allowedTransitions[$order['order_status']] ?? [], true)) {
+        flash('error', 'Transisi status pesanan tidak diizinkan.');
+        redirect('/admin/order-detail?id=' . $id);
+    }
+
+    if (in_array($orderStatus, ['shipped', 'in_transit', 'completed'], true)
+        && $order['payment_status'] !== 'paid'
+        && $order['payment_method'] !== 'cod') {
+        flash('error', 'Pesanan non-COD harus lunas sebelum dikirim atau diselesaikan.');
         redirect('/admin/order-detail?id=' . $id);
     }
 
@@ -47,11 +68,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $subtotalVal = (float) ($order['subtotal'] ?? 0);
     $newTotal    = $subtotalVal + $shippingCost;
 
-    $pdo->prepare('
+    $pdo->prepare("
         UPDATE orders 
         SET order_status = ?, tracking_number = ?, courier = ?, shipping_cost = ?, total = ?
-        WHERE id = ?
-    ')->execute([$orderStatus, $trackingNumber, $courier ?: null, $shippingCost, $newTotal, $id]);
+        WHERE id = ? AND order_status = ? AND (payment_status = 'paid' OR payment_method = 'cod' OR ? NOT IN ('shipped','in_transit','completed'))
+    ")->execute([$orderStatus, $trackingNumber, $courier ?: null, $shippingCost, $newTotal, $id, $order['order_status'], $orderStatus]);
 
     admin_log('Update status, resi, kurir & ongkir pesanan', [
         'order_id'        => $id,
@@ -65,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('/admin/order-detail?id=' . $id);
 }
 
-$itemStmt = $pdo->prepare('SELECT * FROM order_items WHERE order_id = ?');
+$itemStmt = $pdo->prepare('SELECT product_name,qty,product_price,line_total FROM order_items WHERE order_id = ?');
 $itemStmt->execute([$id]);
 $items = $itemStmt->fetchAll();
 
@@ -179,7 +200,7 @@ require BASE_PATH . '/views/layouts/admin_header.php';
         <label>Status Order
             <select name="order_status">
                 <?php foreach ($allowedStatus as $s): ?>
-                    <option value="<?= $s ?>" <?= $order['order_status'] === $s ? 'selected' : '' ?>>
+                    <option value="<?= e($s) ?>" <?= $order['order_status'] === $s ? 'selected' : '' ?>>
                         <?= ucfirst(str_replace('_', ' ', $s)) ?>
                     </option>
                 <?php endforeach; ?>

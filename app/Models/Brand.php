@@ -5,12 +5,12 @@ class Category extends BaseModel
 {
     public function all(): array
     {
-        return $this->db->query('SELECT * FROM categories ORDER BY id DESC')->fetchAll();
+        return $this->db->query('SELECT id,name FROM categories ORDER BY id DESC')->fetchAll();
     }
 
     public function find(int $id): ?array
     {
-        $stmt = $this->db->prepare('SELECT * FROM categories WHERE id = ? LIMIT 1');
+        $stmt = $this->db->prepare('SELECT id,name FROM categories WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;
     }

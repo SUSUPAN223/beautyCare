@@ -5,15 +5,15 @@ class Address extends BaseModel
 {
     public function byUser(int $userId): array
     {
-        $stmt = $this->db->prepare('SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC');
+        $stmt = $this->db->prepare('SELECT id,user_id,recipient_name,phone,address_line,city,province,postal_code,notes,is_default,created_at,updated_at FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC');
         $stmt->execute([$userId]);
         return $stmt->fetchAll();
     }
 
-    public function find(int $id): ?array
+    public function find(int $id, int $userId): ?array
     {
-        $stmt = $this->db->prepare('SELECT * FROM addresses WHERE id = ? LIMIT 1');
-        $stmt->execute([$id]);
+        $stmt = $this->db->prepare('SELECT id,user_id,recipient_name,phone,address_line,city,province,postal_code,notes,is_default,created_at,updated_at FROM addresses WHERE id = ? AND user_id = ? LIMIT 1');
+        $stmt->execute([$id, $userId]);
         return $stmt->fetch() ?: null;
     }
 

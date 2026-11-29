@@ -5,7 +5,7 @@ class ProductImage extends BaseModel
 {
     public function byProduct(int $productId): array
     {
-        $stmt = $this->db->prepare('SELECT * FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, id ASC');
+        $stmt = $this->db->prepare('SELECT id,product_id,image,is_primary,created_at FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, id ASC');
         $stmt->execute([$productId]);
         return $stmt->fetchAll();
     }
@@ -18,7 +18,7 @@ class ProductImage extends BaseModel
 
     public function find(int $id): ?array
     {
-        $stmt = $this->db->prepare('SELECT * FROM product_images WHERE id = ? LIMIT 1');
+        $stmt = $this->db->prepare('SELECT id,product_id,image,is_primary,created_at FROM product_images WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;
     }

@@ -16,11 +16,12 @@ class AuthController
     {
         $user = $this->users->findByEmail($email);
 
-        if (!$user || !password_verify($password, $user['password'])) {
+        if (!$user || (int) ($user['is_active'] ?? 1) !== 1 || !password_verify($password, $user['password'])) {
             return false;
         }
 
         session_regenerate_id(true);
+        unset($_SESSION['csrf_token']);
         $_SESSION['user'] = $user;
         return true;
     }
@@ -46,9 +47,8 @@ class AuthController
             return false;
         }
 
-        return $this->users->updatePassword(
-            (int) $user['id'],
-            password_hash($newPassword, PASSWORD_DEFAULT)
-        );
+        $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+        // The update rechecks the token hash and expiry atomically while consuming it.
+        return $this->users->consumeResetPassword((int)$user['id'], hash('sha256', $token), $hashedPassword);
     }
 }

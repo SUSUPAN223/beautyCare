@@ -15,6 +15,7 @@ function csrf_input(): string
 function verify_csrf(): void
 {
     $token = $_POST['csrf_token'] ?? '';
+    if (!is_string($token)) $token = '';
     if (!$token || empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
         http_response_code(419);
         die('CSRF token tidak valid.');

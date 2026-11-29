@@ -22,10 +22,10 @@ require BASE_PATH . '/views/layouts/admin_header.php';
 
 <div class="admin-stats">
     <div class="stat-card"><h3>Total Sales</h3><p><?= rupiah($totalSales) ?></p></div>
-    <div class="stat-card"><h3>Total Orders</h3><p><?= $totalOrders ?></p></div>
-    <div class="stat-card"><h3>Total Products</h3><p><?= $totalProducts ?></p></div>
-    <div class="stat-card"><h3>Pending Payments</h3><p><?= $pendingPayments ?></p></div>
-    <div class="stat-card"><h3>Total Users</h3><p><?= $totalUsers ?></p></div>
+    <div class="stat-card"><h3>Total Orders</h3><p><?= (int)$totalOrders ?></p></div>
+    <div class="stat-card"><h3>Total Products</h3><p><?= (int)$totalProducts ?></p></div>
+    <div class="stat-card"><h3>Pending Payments</h3><p><?= (int)$pendingPayments ?></p></div>
+    <div class="stat-card"><h3>Total Users</h3><p><?= (int)$totalUsers ?></p></div>
 </div>
 
 <div class="card">

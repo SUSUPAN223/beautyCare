@@ -13,6 +13,7 @@ $routes = [
     '/reset-password' => ['view' => 'auth/reset_password'],
     '/logout' => ['action' => 'logout'],
     '/contact' => ['view' => 'help/contact'],
+    '/user/messages' => ['view' => 'user/messages'],
 
     '/user/dashboard' => ['view' => 'user/dashboard'],
     '/user/addresses' => ['view' => 'user/addresses'],
@@ -35,7 +36,20 @@ $routes = [
     '/admin/order-detail' => ['view' => 'admin/order_detail'],
     '/admin/payments' => ['view' => 'admin/payments'],
     '/admin/shipping' => ['view' => 'admin/shipping'],
-    '/admin/reports' => ['view' => 'admin/reports'],
-    '/admin/reports-export' => ['view' => 'admin/reports_export'],
-    '/admin/logs' => ['view' => 'admin/logs'],
+    '/admin/messages' => ['view' => 'admin/messages'],
+    '/head-admin' => ['view' => 'head_admin/dashboard'],
+    '/head-admin/dashboard' => ['view' => 'head_admin/dashboard'],
+    '/head-admin/accounts' => ['view' => 'head_admin/accounts'],
+    '/head-admin/settings' => ['view' => 'head_admin/settings'],
+    '/head-admin/logs' => ['view' => 'head_admin/logs'],
+    '/head-admin/shipping' => ['view' => 'head_admin/shipping'],
+    '/head-admin/reports' => ['view' => 'head_admin/reports'],
+    '/head-admin/order-detail' => ['view' => 'head_admin/order_detail'],
+    '/head-admin/stock' => ['view' => 'head_admin/stock'],
 ];
+
+foreach (array_keys($routes) as $path) {
+    if (str_starts_with($path, '/head-admin') || str_starts_with($routes[$path]['view'] ?? '', 'head_admin/')) $routes[$path]['access'] = 'head_admin';
+    elseif (str_starts_with($path, '/admin')) $routes[$path]['access'] = 'admin';
+    elseif (str_starts_with($path, '/user') || $path === '/order/confirm') $routes[$path]['access'] = 'user';
+}

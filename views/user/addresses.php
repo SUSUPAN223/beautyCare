@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('/user/addresses');
 }
 
-$stmt = $pdo->prepare('SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC');
+$stmt = $pdo->prepare('SELECT id,recipient_name,phone,address_line,city,province,postal_code,is_default FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC');
 $stmt->execute([current_user_id()]);
 $addresses = $stmt->fetchAll();
 
@@ -41,7 +41,7 @@ require BASE_PATH . '/views/layouts/header.php';
 ?>
 <h1>Alamat Saya</h1>
 <div class="grid two-cols">
-    <form method="post" class="card form-grid">
+        <form method="post" class="card form-grid">
         <?= csrf_input() ?>
         <input type="hidden" name="action" value="create">
         <label>Nama Penerima<input type="text" name="recipient_name" required></label>
@@ -63,11 +63,11 @@ require BASE_PATH . '/views/layouts/header.php';
                 <p><?= e($address['address_line']) ?></p>
                 <p><?= e($address['city']) ?>, <?= e($address['province']) ?> <?= e($address['postal_code']) ?></p>
                 <div class="inline-form">
-                    <a class="btn btn-sm btn-outline" href="<?= BASE_URL ?>/user/address-edit?id=<?= $address['id'] ?>">Edit</a>
+                    <a class="btn btn-sm btn-outline" href="<?= e(BASE_URL) ?>/user/address-edit?id=<?= (int)$address['id'] ?>">Edit</a>
                     <form method="post" class="inline-form">
                         <?= csrf_input() ?>
                         <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="id" value="<?= $address['id'] ?>">
+                        <input type="hidden" name="id" value="<?= (int)$address['id'] ?>">
                         <button class="btn btn-danger btn-sm" data-confirm="Hapus alamat ini?">Hapus</button>
                     </form>
                 </div>

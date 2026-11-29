@@ -21,7 +21,7 @@ if (!$items) {
     redirect('/cart');
 }
 
-$addressStmt = $pdo->prepare('SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC');
+    $addressStmt = $pdo->prepare('SELECT id,recipient_name,phone,address_line,city,province,postal_code,is_default FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC');
 $addressStmt->execute([current_user_id()]);
 $addresses = $addressStmt->fetchAll();
 
@@ -31,7 +31,7 @@ if (!$addresses) {
 }
 
 // Load all active shipping rates for JS lookup
-$shippingRatesRaw = $pdo->query('SELECT * FROM shipping_rates WHERE is_active = 1 ORDER BY city ASC')->fetchAll(PDO::FETCH_ASSOC);
+$shippingRatesRaw = $pdo->query('SELECT id,label,city,cost FROM shipping_rates WHERE is_active = 1 ORDER BY city ASC')->fetchAll(PDO::FETCH_ASSOC);
 $shippingRatesJson = json_encode($shippingRatesRaw, JSON_UNESCAPED_UNICODE);
 
 $subtotal = cart_subtotal();
@@ -40,54 +40,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
     $addressId    = (int) ($_POST['address_id'] ?? 0);
-    $paymentMethod = trim($_POST['payment_method'] ?? 'bank_transfer');
+    $paymentMethod = trim($_POST['payment_method'] ?? '');
     $notes        = trim($_POST['notes'] ?? '');
-    $shippingCost = (float) ($_POST['shipping_cost'] ?? 0);
+    $shippingCost = 0.0;
 
-    if (!in_array($paymentMethod, ['bank_transfer', 'ewallet', 'qris', 'cod'], true)) {
+    if ($paymentMethod === '' || !in_array($paymentMethod, ['bank_transfer', 'ewallet', 'qris', 'cod'], true)) {
         flash('error', 'Metode pembayaran tidak valid.');
         redirect('/checkout');
     }
 
-    $addressStmt = $pdo->prepare('SELECT * FROM addresses WHERE id = ? AND user_id = ? LIMIT 1');
+    $addressStmt = $pdo->prepare('SELECT id,recipient_name,phone,address_line,city,province,postal_code,is_default FROM addresses WHERE id = ? AND user_id = ? LIMIT 1');
     $addressStmt->execute([$addressId, current_user_id()]);
     $address = $addressStmt->fetch();
 
-    if (!$address) {
-        die('Alamat tidak valid.');
-    }
+    if (!$address) { flash('error', 'Alamat tidak valid.'); redirect('/checkout'); }
 
-    // Try to find ongkir from shipping_rates by city
+    // Recalculate shipping from server-side rates only.
     $cityLower = strtolower(trim($address['city']));
     $rateStmt = $pdo->prepare('SELECT cost FROM shipping_rates WHERE LOWER(TRIM(city)) = ? AND is_active = 1 LIMIT 1');
     $rateStmt->execute([$cityLower]);
     $rateRow = $rateStmt->fetch();
-    if ($rateRow) {
-        $shippingCost = (float) $rateRow['cost'];
+    if (!$rateRow) {
+        flash('error', 'Tarif pengiriman untuk kota ini belum tersedia. Silakan hubungi admin atau pilih alamat lain.');
+        redirect('/checkout');
     }
-    // If no match, use posted value (may be 0 — admin will adjust later)
-
-    foreach ($items as $cartItem) {
-        $stockStmt = $pdo->prepare('SELECT stock, is_active FROM products WHERE id = ? LIMIT 1');
-        $stockStmt->execute([$cartItem['product_id']]);
-        $dbProduct = $stockStmt->fetch();
-
-        if (
-            !$dbProduct ||
-            (int) $dbProduct['is_active'] !== 1 ||
-            (int) $dbProduct['stock'] < (int) $cartItem['qty']
-        ) {
-            flash('error', 'Checkout dibatalkan karena stok salah satu produk tidak mencukupi.');
-            redirect('/cart');
-        }
-    }
+    $shippingCost = (float) $rateRow['cost'];
 
     $orderCode = 'INV-' . date('YmdHis') . '-' . random_int(100, 999);
-    $total = $subtotal + $shippingCost;
-
     $pdo->beginTransaction();
 
     try {
+        $lockedCart = $pdo->prepare('SELECT id FROM carts WHERE id = ? AND user_id = ? FOR UPDATE');
+        $lockedCart->execute([(int)$cart['id'], (int)current_user_id()]);
+        if (!$lockedCart->fetch()) throw new RuntimeException('Keranjang tidak ditemukan.');
+        $lockedItemsStmt = $pdo->prepare('SELECT ci.product_id,ci.qty,p.name,p.price,p.stock,p.is_active,p.expired_date FROM cart_items ci JOIN products p ON p.id=ci.product_id WHERE ci.cart_id=? ORDER BY ci.product_id FOR UPDATE');
+        $lockedItemsStmt->execute([(int)$cart['id']]);
+        $items = $lockedItemsStmt->fetchAll();
+        if (!$items) throw new RuntimeException('Keranjang kosong.');
+        $subtotal = 0.0;
+        foreach ($items as &$item) {
+            $qty = (int)$item['qty'];
+            if ((int)$item['is_active'] !== 1 || (int)$item['stock'] < $qty || ($item['expired_date'] && $item['expired_date'] < date('Y-m-d'))) throw new RuntimeException('Stok atau ketersediaan produk berubah. Periksa kembali keranjang.');
+            $item['line_total'] = (float)$item['price'] * $qty;
+            $subtotal += $item['line_total'];
+        }
+        unset($item);
+        $total = $subtotal + $shippingCost;
         $orderStmt = $pdo->prepare('
             INSERT INTO orders(
                 order_code,
@@ -152,13 +150,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ");
 
         foreach ($items as $item) {
-            $lineTotal = (float) $item['price_at_added'] * (int) $item['qty'];
+            $lineTotal = (float) $item['line_total'];
 
             $itemStmt->execute([
                 $orderId,
                 $item['product_id'],
                 $item['name'],
-                $item['price_at_added'],
+                $item['price'],
                 $item['qty'],
                 $lineTotal
             ]);
@@ -183,8 +181,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('success', 'Checkout berhasil. Silakan lanjutkan pembayaran sesuai metode yang dipilih.');
         redirect('/user/order-detail?id=' . $orderId);
     } catch (Throwable $e) {
-        $pdo->rollBack();
-        die('Checkout gagal: ' . $e->getMessage());
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('Checkout failed: ' . $e->getMessage());
+        flash('error', $e instanceof RuntimeException ? $e->getMessage() : 'Checkout gagal. Silakan coba kembali.');
+        redirect('/checkout');
     }
 }
 
@@ -200,7 +200,7 @@ require BASE_PATH . '/views/layouts/header.php';
         <select name="address_id" id="address_id" required>
             <?php foreach ($addresses as $address): ?>
                 <option
-                    value="<?= $address['id'] ?>"
+                    value="<?= (int)$address['id'] ?>"
                     data-city="<?= e(strtolower(trim($address['city']))) ?>"
                 >
                     <?= e($address['recipient_name']) ?> — <?= e($address['city']) ?>, <?= e($address['province']) ?>
@@ -262,7 +262,7 @@ require BASE_PATH . '/views/layouts/header.php';
             <h3>Total Bayar: <strong id="grandTotalText"><?= rupiah($subtotal) ?></strong></h3>
         </div>
 
-        <input type="hidden" id="subtotal" value="<?= $subtotal ?>">
+        <input type="hidden" id="subtotal" value="<?= e((string)$subtotal) ?>">
     </div>
 
     <button class="btn">Buat Pesanan</button>
@@ -278,7 +278,7 @@ const subtotal       = parseInt(document.getElementById('subtotal').value || 0);
 const ongkirNote     = document.getElementById('ongkir_note');
 
 // Shipping rates from PHP (array of {id, label, city, cost})
-const shippingRates = <?= $shippingRatesJson ?>;
+const shippingRates = <?= json_encode($shippingRatesRaw, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 
 function formatRupiah(number) {
     return 'Rp' + Number(number).toLocaleString('id-ID');

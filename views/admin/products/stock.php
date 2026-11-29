@@ -4,7 +4,7 @@ require_admin();
 
 $productId = (int) ($_GET['id'] ?? 0);
 
-$productStmt = $pdo->prepare('SELECT * FROM products WHERE id = ? LIMIT 1');
+$productStmt = $pdo->prepare('SELECT id,name,stock FROM products WHERE id = ? LIMIT 1');
 $productStmt->execute([$productId]);
 $product = $productStmt->fetch();
 
@@ -41,8 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('/admin/products/stock?id=' . $productId);
 }
 
-$movementsStmt = $pdo->prepare('SELECT * FROM stock_movements WHERE product_id = ? ORDER BY id DESC');
-$movementsStmt->execute([$productId]);
+$movementPage=max(1,(int)($_GET['movement_page']??1));$movementLimit=25;
+$movementCount=$pdo->prepare('SELECT COUNT(*) FROM stock_movements WHERE product_id=?');$movementCount->execute([$productId]);$movementTotal=(int)$movementCount->fetchColumn();$movementPages=max(1,(int)ceil($movementTotal/$movementLimit));
+$movementsStmt = $pdo->prepare('SELECT id,movement_type,qty,note,created_at FROM stock_movements WHERE product_id = ? ORDER BY id DESC LIMIT ? OFFSET ?');
+$movementsStmt->bindValue(1,$productId,PDO::PARAM_INT);$movementsStmt->bindValue(2,$movementLimit,PDO::PARAM_INT);$movementsStmt->bindValue(3,($movementPage-1)*$movementLimit,PDO::PARAM_INT);$movementsStmt->execute();
 $movements = $movementsStmt->fetchAll();
 
 require BASE_PATH . '/views/layouts/admin_header.php';
@@ -85,7 +87,7 @@ require BASE_PATH . '/views/layouts/admin_header.php';
                 <?php foreach ($movements as $movement): ?>
                     <tr>
                         <td><?= e($movement['movement_type']) ?></td>
-                        <td><?= $movement['qty'] ?></td>
+                        <td><?= (int)$movement['qty'] ?></td>
                         <td><?= e($movement['note']) ?></td>
                         <td><?= e($movement['created_at']) ?></td>
                     </tr>
@@ -94,5 +96,11 @@ require BASE_PATH . '/views/layouts/admin_header.php';
         </table>
     </div>
 </div>
+
+<?php
+$stockQuery=$_GET;
+unset($stockQuery['url'],$stockQuery['movement_page'],$stockQuery['page']);
+pagination_links($movementPage,$movementPages,'/admin/products/stock',array_merge($stockQuery,['id'=>$productId]),'movement_page');
+?>
 
 <?php require BASE_PATH . '/views/layouts/admin_footer.php'; ?>

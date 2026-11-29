@@ -88,7 +88,7 @@ require BASE_PATH . '/views/layouts/header.php';
             </tbody>
         </table>
         <h3>Subtotal: <?= rupiah(cart_subtotal()) ?></h3>
-        <a class="btn" href="<?= BASE_URL ?>/checkout">Checkout</a>
+        <a class="btn" href="<?= e(BASE_URL) ?>/checkout">Checkout</a>
     </div>
 <?php endif; ?>
 <?php require BASE_PATH . '/views/layouts/footer.php'; ?>
