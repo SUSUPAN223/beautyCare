@@ -11,7 +11,15 @@ require_once __DIR__ . '/../routes/web.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$url = $_GET['url'] ?? '/';
+$url = $_GET['url'] ?? parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
+$scriptDirectory = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/.');
+if ($scriptDirectory !== '' && $scriptDirectory !== '/' && str_starts_with($url, $scriptDirectory . '/')) {
+    $url = substr($url, strlen($scriptDirectory));
+} elseif ($scriptDirectory !== '' && $url === $scriptDirectory) {
+    $url = '/';
+}
+$url = '/' . trim($url, '/');
+if ($url === '') $url = '/';
 $route = $routes[$url] ?? null;
 
 if (!$route) {
