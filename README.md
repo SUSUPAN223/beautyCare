@@ -78,9 +78,9 @@ Buka `http://127.0.0.1:8000/`. Built-in server tidak memakai `.htaccess`; `publi
 
 Dump `db/glowe_ecommerce.sql` memiliki akun Head Admin `Owner@gmail.com`; dump tersebut **tidak** membuat akun Admin. Hash password pada dump bukan password plaintext yang dapat dicantumkan di README. Bila memerlukan akun Admin standar, setelah import dump jalankan migrasi `migrations/upgrade_schema_head_admin.sql` (lihat bagian berikut). Migrasi membuat/memperbarui akun:
 
-- Head Admin: `headadmin@gmail.com`
-- Admin: `admin@gmail.com`
-- Password awal keduanya: `admin123`
+- Head Admin: `owner@gmail.com`
+- Password Awal: `beauty123`
+
 
 Migrasi melindungi satu identitas Head Admin; jika database sudah memiliki Head Admin lain, migrasi berhenti dan memerlukan peninjauan manual. Ganti password seed setelah login pertama dan jangan gunakan kredensial seed di production.
 
