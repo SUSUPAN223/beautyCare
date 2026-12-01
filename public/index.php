@@ -12,10 +12,28 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 $url = $_GET['url'] ?? parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
-$scriptDirectory = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/.');
-if ($scriptDirectory !== '' && $scriptDirectory !== '/' && str_starts_with($url, $scriptDirectory . '/')) {
-    $url = substr($url, strlen($scriptDirectory));
-} elseif ($scriptDirectory !== '' && $url === $scriptDirectory) {
+$appBasePath = parse_url(BASE_URL, PHP_URL_PATH) ?: '';
+$appBasePath = '/' . trim(str_replace('\\', '/', $appBasePath), '/');
+if ($appBasePath === '/') $appBasePath = '';
+
+// If APP_URL is not explicitly configured, SCRIPT_NAME still provides the
+// install prefix on Apache setups that expose the rewritten script path.
+$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/');
+$scriptDirectory = rtrim(dirname($scriptName), '/.');
+if ($scriptDirectory === '.') $scriptDirectory = '';
+if ($scriptDirectory !== '' && $scriptDirectory !== '/') {
+    if ($appBasePath === '') {
+        $appBasePath = $scriptDirectory;
+    } elseif ($appBasePath !== $scriptDirectory && !str_ends_with($appBasePath, $scriptDirectory)) {
+        $appBasePath .= $scriptDirectory;
+    }
+}
+
+// The request path includes the project prefix in subdirectory installs, but the
+// route table only contains application-relative paths.
+if ($appBasePath !== '' && str_starts_with($url, $appBasePath . '/')) {
+    $url = substr($url, strlen($appBasePath));
+} elseif ($appBasePath !== '' && $url === $appBasePath) {
     $url = '/';
 }
 $url = '/' . trim($url, '/');
