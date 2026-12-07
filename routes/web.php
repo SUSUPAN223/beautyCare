@@ -69,6 +69,15 @@ $routes = [
     '/head-admin/product-edit' => ['view' => 'admin/products/edit', 'access' => 'head_admin'],
     '/head-admin/product-stock' => ['view' => 'admin/products/stock', 'access' => 'head_admin'],
     '/head-admin/product-gallery' => ['view' => 'admin/products/gallery', 'access' => 'head_admin'],
+    // Head Admin routes: Head Admin only
+    '/head-admin' => ['view' => 'head_admin/dashboard', 'access' => 'head_admin'],
+    '/head-admin/dashboard' => ['view' => 'head_admin/dashboard', 'access' => 'head_admin'],
+    '/head-admin/accounts' => ['view' => 'head_admin/accounts', 'access' => 'head_admin'],
+    '/head-admin/settings' => ['view' => 'head_admin/settings', 'access' => 'head_admin'],
+    '/head-admin/logs' => ['view' => 'head_admin/logs', 'access' => 'head_admin'],
+    '/head-admin/shipping' => ['view' => 'head_admin/shipping', 'access' => 'head_admin'],
+    '/head-admin/reports' => ['view' => 'head_admin/reports', 'access' => 'head_admin'],
+    '/head-admin/reports-export' => ['view' => 'head_admin/reports_export', 'access' => 'head_admin'], // Tambahkan baris ini
 
     // Head Admin-only legacy aliases retained for existing admin links.
     '/admin/brands' => ['view' => 'head_admin/brands', 'access' => 'head_admin'],
