@@ -29,3 +29,15 @@ Stack trace:
 #4 {main}
   thrown in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php on line 16
 [06-Dec-2026 23:36:24 Asia/Jakarta] Registration region data unavailable: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'glowe_ecommerce.wilayah' doesn't exist
+[07-Dec-2026 12:36:14 Asia/Jakarta] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'glowe_ecommerce.product_change_requests' doesn't exist in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\head_admin\product_requests.php:92
+Stack trace:
+#0 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\head_admin\product_requests.php(92): PDOStatement->execute(Array)
+#1 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\public\index.php(104): require('C:\\xampp\\htdocs...')
+#2 {main}
+  thrown in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\head_admin\product_requests.php on line 92
+[07-Dec-2026 12:36:18 Asia/Jakarta] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'glowe_ecommerce.product_change_requests' doesn't exist in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\head_admin\product_requests.php:92
+Stack trace:
+#0 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\head_admin\product_requests.php(92): PDOStatement->execute(Array)
+#1 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\public\index.php(104): require('C:\\xampp\\htdocs...')
+#2 {main}
+  thrown in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\head_admin\product_requests.php on line 92
