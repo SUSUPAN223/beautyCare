@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-require BASE_PATH . '/views/layouts/admin_header.php';
+require BASE_PATH . '/views/layouts/' . ($adminWorkspace === '/head-admin' ? 'head_admin_header.php' : 'admin_header.php');
 ?>
 <h1>Tambah Produk</h1>
 <form method="post" enctype="multipart/form-data" class="card form-grid">
@@ -78,4 +78,4 @@ require BASE_PATH . '/views/layouts/admin_header.php';
     <label>Gallery Produk<input type="file" name="gallery[]" multiple accept=".jpg,.jpeg,.png,.webp"></label>
     <button class="btn">Simpan</button>
 </form>
-<?php require BASE_PATH . '/views/layouts/admin_footer.php'; ?>
+<?php require BASE_PATH . '/views/layouts/' . ($adminWorkspace === '/head-admin' ? 'head_admin_footer.php' : 'admin_footer.php'); ?>

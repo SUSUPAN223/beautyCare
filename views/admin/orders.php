@@ -40,7 +40,7 @@ $stmt = $pdo->prepare("
 $bindIndex=1;foreach($params as $value)$stmt->bindValue($bindIndex++,$value);$stmt->bindValue($bindIndex++,$limit,PDO::PARAM_INT);$stmt->bindValue($bindIndex,$offset,PDO::PARAM_INT);$stmt->execute();
 $orders = $stmt->fetchAll();
 
-require BASE_PATH . '/views/layouts/admin_header.php';
+require BASE_PATH . '/views/layouts/' . (str_starts_with($_GET['url'] ?? '', '/head-admin') ? 'head_admin_header.php' : 'admin_header.php');
 ?>
 
 <h1>Riwayat Pesanan</h1>
@@ -101,4 +101,4 @@ require BASE_PATH . '/views/layouts/admin_header.php';
 <?php pagination_links($page, $totalPages, $workspace, ['invoice'=>$invoiceSearch?:null,'year'=>$year?:null,'month'=>$month?:null,'day'=>$day?:null,'today'=>$today?'1':null]); ?>
 <?php elseif($year&&$month): ?><p class="card">Pilih tanggal untuk melihat pesanan pada hari tersebut.</p><?php elseif($year): ?><p class="card">Pilih bulan untuk melihat riwayat pesanan.</p><?php else: ?><p class="order-explorer-hint">Pilih tahun untuk menelusuri riwayat, atau gunakan pencarian invoice untuk akses cepat.</p><?php endif; ?>
 
-<?php require BASE_PATH . '/views/layouts/admin_footer.php'; ?>
+<?php require BASE_PATH . '/views/layouts/' . (str_starts_with($_GET['url'] ?? '', '/head-admin') ? 'head_admin_footer.php' : 'admin_footer.php'); ?>

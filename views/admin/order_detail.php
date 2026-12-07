@@ -97,7 +97,7 @@ $total         = (float) ($order['total'] ?? 0);
 $courier       = $order['courier'] ?? '';
 $trackingNumber = $order['tracking_number'] ?? '';
 
-require BASE_PATH . '/views/layouts/admin_header.php';
+require BASE_PATH . '/views/layouts/' . (str_starts_with($_GET['url'] ?? '', '/head-admin') ? 'head_admin_header.php' : 'admin_header.php');
 ?>
 
 <h1>Order Detail</h1>
@@ -242,4 +242,4 @@ require BASE_PATH . '/views/layouts/admin_header.php';
     </form>
 </div>
 
-<?php require BASE_PATH . '/views/layouts/admin_footer.php'; ?>
+<?php require BASE_PATH . '/views/layouts/' . (str_starts_with($_GET['url'] ?? '', '/head-admin') ? 'head_admin_footer.php' : 'admin_footer.php'); ?>

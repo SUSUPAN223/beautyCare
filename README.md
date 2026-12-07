@@ -35,7 +35,7 @@ Aplikasi toko online berbasis PHP 8.1+, MySQL, dan Apache. Source route terpusat
 
    Biarkan `APP_URL=` kosong untuk deteksi otomatis. Jika Apache memakai port atau host khusus, isi `APP_URL` dengan alamat **sampai folder `public`**, misalnya `http://localhost/beauty-care/public`.
 
-4. Jalankan Apache dan MySQL dari XAMPP. Buat database bernama `glowe_ecommerce` melalui phpMyAdmin atau MySQL, lalu import file **`db/glowe_ecommerce.sql`**. File SQL tersebut sudah menyediakan struktur, data awal, dan akun seed.
+4. Jalankan Apache dan MySQL dari XAMPP. Buat database bernama `glowe_ecommerce` melalui phpMyAdmin atau MySQL, lalu import file **`db/glowe_ecommerce.sql`**. File SQL tersebut menyediakan struktur aplikasi, data awal, akun seed, data wilayah/kode pos, dan tabel verifikasi nomor telepon.
 
 5. Pastikan PHP dapat menulis ke `storage/` dan folder upload berikut. Buat folder bila belum ada:
 
@@ -52,6 +52,16 @@ Aplikasi toko online berbasis PHP 8.1+, MySQL, dan Apache. Source route terpusat
    DB_USER=root
    DB_PASS=
    ```
+
+   Untuk verifikasi nomor melalui gateway WhatsApp Express, konfigurasi `.env` juga harus berisi:
+
+   ```dotenv
+   WA_METHOD=webhook
+   WEBHOOK_URL=https://abssbot.rbhost.my.id/kirim-notif
+   WEBHOOK_SECRET=isi_secret_yang_sama_dengan_API_KEY_di_config_js_bot
+   ```
+
+   Gateway harus aktif dan endpoint `/kirim-notif` dapat dijangkau dari server PHP. Endpoint menerima header `x-api-key` serta JSON `target` dan `message`. Nilai `WEBHOOK_SECRET` harus sama persis dengan `API_KEY` pada `config.js` bot. `.env.example` tidak berisi secret aktif; isi secret hanya pada `.env` lokal. Jangan gunakan nilai fallback/default secret pada production.
 
 7. Buka `http://localhost/beauty-care/public/`. Link internal dan route aplikasi memakai prefix URL tersebut secara otomatis. Jika ingin URL lebih pendek (`http://localhost/beauty-care/`), arahkan Apache VirtualHost/DocumentRoot langsung ke folder `beauty-care/public` dan sesuaikan `APP_URL`.
 
@@ -87,6 +97,14 @@ Migrasi melindungi satu identitas Head Admin; jika database sudah memiliki Head 
 ## Migrasi yang tersedia
 
 `migrations/upgrade_schema_head_admin.sql` adalah migrasi upgrade untuk database lama. **Jangan jalankan** di atas database baru yang telah diimpor dari dump saat ini kecuali memang sedang melakukan upgrade dan sudah membuat backup.
+
+## Data wilayah dan kode pos
+
+Dump `db/glowe_ecommerce.sql` sudah memuat data referensi yang diambil dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) dan [cahyadsn/wilayah_kodepos](https://github.com/cahyadsn/wilayah_kodepos), pada tabel InnoDB `wilayah` dan `wilayah_kodepos`. Jangan import ulang file sumber di atas database yang sama.
+
+Alamat menyimpan `kode_wilayah` desa/kelurahan serta `is_default`. Aplikasi harus mengatur alamat default dalam transaksi: nonaktifkan default lama milik user, kemudian set alamat tujuan sebagai default.
+
+Tabel `phone_verifications` menyimpan hash OTP, batas waktu, jumlah percobaan, dan status pemakaian. TTL untuk implementasi verifikasi ditetapkan 60 detik; kode harus diverifikasi server-side terhadap `expires_at` dan hanya dapat digunakan sekali. Konfigurasi pengiriman WhatsApp disiapkan melalui `.env` (`WA_METHOD`, `WEBHOOK_URL`, `WEBHOOK_SECRET`, `FONNTE_TOKEN`). Format payload/auth webhook harus mengikuti dokumentasi penyedia, bukan ditebak.
 
 ## Fitur
 

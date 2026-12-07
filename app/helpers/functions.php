@@ -38,8 +38,7 @@ function require_user(): void
 {
     require_login();
     if (is_admin()) {
-        http_response_code(403);
-        exit('Akses khusus pelanggan.');
+        abort_forbidden();
     }
     global $pdo;
     if ($pdo instanceof PDO) {
@@ -49,25 +48,33 @@ function require_user(): void
         if (!$account || $account['role'] !== 'user' || (int)$account['is_active'] !== 1) {
             $_SESSION = [];
             session_regenerate_id(true);
-            http_response_code(403);
-            exit('Akun tidak diizinkan mengakses area pelanggan.');
+            abort_forbidden();
         }
     }
 }
 
 function require_admin(): void
 {
+    require_login();
     if (!is_admin()) {
-        redirect('/login');
+        abort_forbidden();
     }
 }
 
 function require_head_admin(): void
 {
+    require_login();
     if (!is_head_admin()) {
-        http_response_code(403);
-        exit('Akses khusus Head Admin.');
+        abort_forbidden();
     }
+}
+
+function abort_forbidden(): never
+{
+    http_response_code(403);
+    $title = 'Akses tidak tersedia';
+    require BASE_PATH . '/views/errors/403.php';
+    exit;
 }
 
 function authorize_route(array $route): void
@@ -83,8 +90,7 @@ function authorize_route(array $route): void
         if (!$account || (int)$account['is_active'] !== 1) {
             $_SESSION = [];
             session_regenerate_id(true);
-            http_response_code(403);
-            exit('Akun tidak aktif atau tidak ditemukan.');
+            redirect('/login');
         }
         $_SESSION['user']['role'] = $account['role'];
         $_SESSION['user']['is_active'] = (int)$account['is_active'];
@@ -93,14 +99,12 @@ function authorize_route(array $route): void
     if ($access === 'admin') {
         require_admin();
         if (!is_head_admin() && ($_SESSION['user']['role'] ?? '') !== 'admin') {
-            http_response_code(403);
-            exit('Akses admin tidak diizinkan.');
+            abort_forbidden();
         }
         return;
     }
     if ($access === 'user') { require_user(); return; }
-    http_response_code(403);
-    exit('Akses tidak diizinkan.');
+    abort_forbidden();
 }
 
 function login_rate_limit_state(string $email, bool $recordFailure = false, bool $clear = false): array

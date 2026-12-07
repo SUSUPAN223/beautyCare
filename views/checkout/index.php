@@ -202,8 +202,9 @@ require BASE_PATH . '/views/layouts/header.php';
                 <option
                     value="<?= (int)$address['id'] ?>"
                     data-city="<?= e(strtolower(trim($address['city']))) ?>"
+                    <?= (int)$address['is_default'] === 1 ? 'selected' : '' ?>
                 >
-                    <?= e($address['recipient_name']) ?> — <?= e($address['city']) ?>, <?= e($address['province']) ?>
+                    <?= (int)$address['is_default'] === 1 ? 'Alamat default · ' : '' ?><?= e($address['recipient_name']) ?> — <?= e($address['city']) ?>, <?= e($address['province']) ?>
                 </option>
             <?php endforeach; ?>
         </select>

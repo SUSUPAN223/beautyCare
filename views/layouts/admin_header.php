@@ -6,7 +6,9 @@ if (str_starts_with($_GET['url'] ?? '', '/head-admin')) {
 }
 
 $currentUrl = $_GET['url'] ?? '/';
-$isHeadWorkspace = is_head_admin() && str_starts_with($currentUrl, '/head-admin');
+// Head Admin must retain the Head Admin sidebar even when a shared Admin view
+// is reached through a legacy /admin/* alias or a link that lost its prefix.
+$isHeadWorkspace = is_head_admin();
 $adminBase = $isHeadWorkspace ? '/head-admin' : '/admin';
 $productCreatePath = $isHeadWorkspace ? '/head-admin/product-create' : '/admin/products/create';
 $productEditPath = $isHeadWorkspace ? '/head-admin/product-edit' : '/admin/products/edit';
@@ -14,14 +16,30 @@ $productStockPath = $isHeadWorkspace ? '/head-admin/product-stock' : '/admin/pro
 $productGalleryPath = $isHeadWorkspace ? '/head-admin/product-gallery' : '/admin/products/gallery';
 $orderDetailPath = $isHeadWorkspace ? '/head-admin/order-detail-admin' : '/admin/order-detail';
 function isActive($path) {
-    global $currentUrl, $adminBase;
-    if (str_starts_with($path, '/admin/') && str_starts_with($currentUrl, '/head-admin')) {
-        $path = $adminBase . substr($path, strlen('/admin'));
+    global $currentUrl, $isHeadWorkspace, $productCreatePath, $productEditPath, $productStockPath, $productGalleryPath, $orderDetailPath;
+    $pathMap = [
+        '/admin/dashboard' => ['/admin/dashboard'],
+        '/admin/messages' => ['/admin/messages', '/head-admin/messages'],
+        '/admin/products' => ['/admin/products', '/head-admin/products', '/head-admin/product-create', '/head-admin/product-edit', '/head-admin/product-stock', '/head-admin/product-gallery'],
+        '/admin/orders' => ['/admin/orders', '/head-admin/orders', '/head-admin/order-detail-admin'],
+        '/admin/payments' => ['/admin/payments', '/head-admin/payments'],
+    ];
+    $paths = $pathMap[$path] ?? [$path];
+    if ($isHeadWorkspace && str_starts_with($path, '/admin/')) {
+        $paths = array_merge($paths, [
+            $path === '/admin/products' ? $productCreatePath : '',
+            $path === '/admin/products' ? $productEditPath : '',
+            $path === '/admin/products' ? $productStockPath : '',
+            $path === '/admin/products' ? $productGalleryPath : '',
+            $path === '/admin/orders' ? $orderDetailPath : '',
+        ]);
     }
-    if ($path === '/admin/dashboard') {
-        return ($currentUrl === '/admin/dashboard') ? 'active' : '';
+    foreach (array_filter($paths) as $activePath) {
+        if ($currentUrl === $activePath || str_starts_with($currentUrl, $activePath . '/')) {
+            return 'active';
+        }
     }
-    return (strpos($currentUrl, $path) === 0) ? 'active' : '';
+    return '';
 }
 ?>
 <!DOCTYPE html>
@@ -34,25 +52,25 @@ function isActive($path) {
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/admin.css?v=admin-orders-20261129-2">
+    <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/admin.css?v=admin-theme-20261206-1">
 </head>
 <body>
 <div class="admin-layout">
     <aside class="admin-sidebar">
-        <h2>Beauty Care</h2>
+        <h2>Skinny Care</h2>
         <?php if (!$isHeadWorkspace): ?><a href="<?= e(BASE_URL) ?>/admin/dashboard" class="<?= isActive('/admin/dashboard') ?>">
             <i class="fa-solid fa-chart-pie"></i>
             <span>Dashboard</span>
         </a><?php endif; ?>
         <?php if ($isHeadWorkspace): ?>
         <p class="head-nav-label">MENU HEAD ADMIN</p>
-        <a href="<?= e(BASE_URL) ?>/head-admin/dashboard"><i class="fa-solid fa-chart-pie"></i><span>Dashboard Head</span></a>
-        <a href="<?= e(BASE_URL) ?>/head-admin/accounts"><i class="fa-solid fa-user-gear"></i><span>Manajemen Admin</span></a>
-        <a href="<?= e(BASE_URL) ?>/head-admin/brands"><i class="fa-solid fa-tag"></i><span>Brand</span></a>
-        <a href="<?= e(BASE_URL) ?>/head-admin/categories"><i class="fa-solid fa-layer-group"></i><span>Kategori</span></a>
-        <a href="<?= e(BASE_URL) ?>/head-admin/settings"><i class="fa-solid fa-sliders"></i><span>Pengaturan</span></a>
-        <a href="<?= e(BASE_URL) ?>/head-admin/shipping"><i class="fa-solid fa-truck-fast"></i><span>Tarif Ongkir</span></a>
-        <a href="<?= e(BASE_URL) ?>/head-admin/logs"><i class="fa-solid fa-clipboard-list"></i><span>Log Admin</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/dashboard" class="<?= $currentUrl === '/head-admin' || $currentUrl === '/head-admin/dashboard' ? 'active' : '' ?>"><i class="fa-solid fa-chart-pie"></i><span>Dashboard Head</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/accounts" class="<?= $currentUrl === '/head-admin/accounts' ? 'active' : '' ?>"><i class="fa-solid fa-user-gear"></i><span>Manajemen Admin</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/brands" class="<?= $currentUrl === '/head-admin/brands' ? 'active' : '' ?>"><i class="fa-solid fa-tag"></i><span>Brand</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/categories" class="<?= $currentUrl === '/head-admin/categories' ? 'active' : '' ?>"><i class="fa-solid fa-layer-group"></i><span>Kategori</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/settings" class="<?= $currentUrl === '/head-admin/settings' ? 'active' : '' ?>"><i class="fa-solid fa-sliders"></i><span>Pengaturan</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/shipping" class="<?= $currentUrl === '/head-admin/shipping' ? 'active' : '' ?>"><i class="fa-solid fa-truck-fast"></i><span>Tarif Ongkir</span></a>
+        <a href="<?= e(BASE_URL) ?>/head-admin/logs" class="<?= $currentUrl === '/head-admin/logs' ? 'active' : '' ?>"><i class="fa-solid fa-clipboard-list"></i><span>Log Admin</span></a>
         <p class="head-nav-label">MENU ADMIN</p>
         <?php endif; ?>
         <a href="<?= e(BASE_URL) ?>/<?= $adminBase ?>/messages" class="<?= isActive('/admin/messages') ?>"><i class="fa-solid fa-inbox"></i><span>Pesan</span></a>

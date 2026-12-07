@@ -57,7 +57,7 @@ require BASE_PATH . '/views/layouts/header.php';
   display:grid;
   grid-template-columns:1.05fr .95fr;
   background:#fff;
-  border:1px solid #f3dce8;
+  border:1px solid #d7e8e3;
   border-radius:34px;
   overflow:hidden;
   box-shadow:0 30px 80px rgba(17,24,39,.10);
@@ -67,8 +67,8 @@ require BASE_PATH . '/views/layouts/header.php';
   position:relative;
   padding:58px 54px;
   background:
-    radial-gradient(circle at top left, rgba(236,20,140,.20), transparent 34%),
-    linear-gradient(135deg,#fff 0%,#fff7fb 55%,#fdeaf4 100%);
+    radial-gradient(circle at top left, rgba(15,118,110,.20), transparent 34%),
+    linear-gradient(135deg,#fff 0%,#edf7f4 55%,#e6f4f1 100%);
   overflow:hidden;
 }
 
@@ -80,7 +80,7 @@ require BASE_PATH . '/views/layouts/header.php';
   width:280px;
   height:280px;
   border-radius:50%;
-  background:linear-gradient(135deg,rgba(236,20,140,.25),rgba(217,15,127,.05));
+  background:linear-gradient(135deg,rgba(15,118,110,.25),rgba(17,94,89,.05));
 }
 
 .reset-badge{
@@ -93,11 +93,11 @@ require BASE_PATH . '/views/layouts/header.php';
   margin-bottom:22px;
   border-radius:999px;
   background:#fff;
-  border:1px solid #f3bfd7;
-  color:#d90f7f;
+  border:1px solid #b8d9d0;
+  color:#115e59;
   font-size:.9rem;
   font-weight:700;
-  box-shadow:0 12px 26px rgba(236,20,140,.10);
+  box-shadow:0 12px 26px rgba(15,118,110,.10);
 }
 
 .reset-left h1{
@@ -112,7 +112,7 @@ require BASE_PATH . '/views/layouts/header.php';
 }
 
 .reset-left h1 span{
-  color:#ec148c;
+  color:#0f766e;
 }
 
 .reset-left > p{
@@ -139,7 +139,7 @@ require BASE_PATH . '/views/layouts/header.php';
   gap:12px;
   padding:15px 16px;
   background:rgba(255,255,255,.82);
-  border:1px solid #f3dce8;
+  border:1px solid #d7e8e3;
   border-radius:20px;
   color:#182136;
   font-weight:700;
@@ -200,14 +200,14 @@ require BASE_PATH . '/views/layouts/header.php';
   left:18px;
   top:50%;
   transform:translateY(-50%);
-  color:#ec148c;
+  color:#0f766e;
 }
 
 .reset-input input{
   width:100%;
   min-height:58px;
   padding:14px 18px 14px 48px;
-  border:1px solid #ecd8e4;
+  border:1px solid #d7e8e3;
   border-radius:18px;
   background:#fff;
   color:#182136;
@@ -217,8 +217,8 @@ require BASE_PATH . '/views/layouts/header.php';
 }
 
 .reset-input input:focus{
-  border-color:#ec148c;
-  box-shadow:0 0 0 5px rgba(236,20,140,.10);
+  border-color:#0f766e;
+  box-shadow:0 0 0 5px rgba(15,118,110,.10);
 }
 
 .reset-submit{
@@ -232,8 +232,8 @@ require BASE_PATH . '/views/layouts/header.php';
 .reset-warning{
   padding:18px;
   border-radius:22px;
-  background:#fff7fb;
-  border:1px solid #f3dce8;
+  background:#edf7f4;
+  border:1px solid #d7e8e3;
   color:#5f6c80;
   line-height:1.7;
 }
@@ -258,14 +258,14 @@ require BASE_PATH . '/views/layouts/header.php';
   margin-top:18px;
   padding:15px;
   border-radius:18px;
-  background:#fff7fb;
-  border:1px solid #f3dce8;
+  background:#edf7f4;
+  border:1px solid #d7e8e3;
   color:#5f6c80;
   line-height:1.6;
 }
 
 .reset-note i{
-  color:#ec148c;
+  color:#0f766e;
   margin-top:3px;
 }
 
@@ -275,7 +275,7 @@ require BASE_PATH . '/views/layouts/header.php';
 }
 
 .reset-back a{
-  color:#ec148c;
+  color:#0f766e;
   font-weight:800;
 }
 
@@ -292,7 +292,7 @@ require BASE_PATH . '/views/layouts/header.php';
 }
 
 .password-toggle:hover{
-  color:#ec148c;
+  color:#0f766e;
 }
 
 .reset-input.has-toggle input{

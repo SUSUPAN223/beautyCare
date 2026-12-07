@@ -68,15 +68,16 @@ $stmt = $pdo->prepare("
 $bindIndex=1;foreach($params as $value)$stmt->bindValue($bindIndex++,$value);$stmt->bindValue($bindIndex++,$limit,PDO::PARAM_INT);$stmt->bindValue($bindIndex,$offset,PDO::PARAM_INT);$stmt->execute();
 $products = $stmt->fetchAll();
 
-require BASE_PATH . '/views/layouts/admin_header.php';
+$isHeadWorkspace = str_starts_with($_GET['url'] ?? '', '/head-admin');
+require BASE_PATH . '/views/layouts/' . ($isHeadWorkspace ? 'head_admin_header.php' : 'admin_header.php');
 ?>
 <div class="products-page-heading">
     <div>
-        <?php if ($selectedBrand || $selectedCategory): ?><nav class="products-breadcrumb" aria-label="Lokasi katalog"><a href="<?= e(BASE_URL) ?>/<?= is_head_admin()&&str_starts_with($_GET['url']??'','/head-admin')?'head-admin/products':'admin/products' ?>">Semua brand</a><?php if ($selectedBrand): ?><span>›</span><a href="<?= e(BASE_URL) ?>/<?= is_head_admin()&&str_starts_with($_GET['url']??'','/head-admin')?'head-admin/products':'admin/products' ?>?brand=<?= $brandId ?>"><?= e($selectedBrand['name']) ?></a><?php endif; ?><?php if ($selectedCategory): ?><span>›</span><strong><?= e($selectedCategory['name']) ?></strong><?php endif; ?></nav><?php endif; ?>
+        <?php if ($selectedBrand || $selectedCategory): ?><nav class="products-breadcrumb" aria-label="Lokasi katalog"><a href="<?= e(BASE_URL) ?>/<?= $isHeadWorkspace ? 'head-admin/products' : 'admin/products' ?>">Semua brand</a><?php if ($selectedBrand): ?><span>›</span><a href="<?= e(BASE_URL) ?>/<?= $isHeadWorkspace ? 'head-admin/products' : 'admin/products' ?>?brand=<?= $brandId ?>"><?= e($selectedBrand['name']) ?></a><?php endif; ?><?php if ($selectedCategory): ?><span>›</span><strong><?= e($selectedCategory['name']) ?></strong><?php endif; ?></nav><?php endif; ?>
         <h1><?= $selectedCategory ? e($selectedCategory['name']) : ($selectedBrand ? e($selectedBrand['name']) : 'Products') ?></h1>
         <p class="products-page-description"><?= $selectedCategory ? 'Daftar produk dalam kategori ini.' : ($selectedBrand ? 'Pilih kategori untuk melihat produk brand ini.' : 'Pilih brand untuk menelusuri katalog produk.') ?></p>
     </div>
-    <a class="btn products-add-button" href="<?= e(BASE_URL) ?>/<?= is_head_admin() ? 'head-admin/product-create' : 'admin/products/create' ?>"><i class="fa-solid fa-plus"></i> Tambah Produk</a>
+    <a class="btn products-add-button" href="<?= e(BASE_URL) ?>/<?= $isHeadWorkspace ? 'head-admin/product-create' : 'admin/products/create' ?>"><i class="fa-solid fa-plus"></i> Tambah Produk</a>
 </div>
 <div class="toolbar products-toolbar">
     <form method="get">
@@ -91,12 +92,12 @@ require BASE_PATH . '/views/layouts/admin_header.php';
 <?php if ($q === '' && !$selectedCategory): ?>
 <section class="product-card-grid" aria-label="<?= $brandId ? 'Kategori' : 'Brand' ?>">
     <?php if (!$brandId): if ($brands): foreach ($brands as $brand): ?>
-        <a class="card product-path-card" href="<?= e(BASE_URL) ?>/<?= is_head_admin()&&str_starts_with($_GET['url']??'','/head-admin')?'head-admin/products':'admin/products' ?>?brand=<?= (int)$brand['id'] ?>">
+        <a class="card product-path-card" href="<?= e(BASE_URL) ?>/<?= $isHeadWorkspace ? 'head-admin/products' : 'admin/products' ?>?brand=<?= (int)$brand['id'] ?>">
             <span class="product-path-icon"><i class="fa-solid fa-tag"></i></span><span class="product-path-copy"><strong><?= e($brand['name']) ?></strong><small><?= number_format((int)$brand['product_count']) ?> produk</small></span><i class="fa-solid fa-chevron-right product-path-arrow"></i>
         </a>
     <?php endforeach; else: ?><div class="product-empty-state"><i class="fa-solid fa-tags"></i><strong>Belum ada brand</strong><span>Head Admin dapat menambahkan brand dari menu Manajemen Brand.</span></div><?php endif; else: ?>
         <?php if ($categories): foreach ($categories as $category): ?>
-            <a class="card product-path-card" href="<?= e(BASE_URL) ?>/<?= is_head_admin()&&str_starts_with($_GET['url']??'','/head-admin')?'head-admin/products':'admin/products' ?>?brand=<?= $brandId ?>&amp;category=<?= (int)$category['id'] ?>">
+            <a class="card product-path-card" href="<?= e(BASE_URL) ?>/<?= $isHeadWorkspace ? 'head-admin/products' : 'admin/products' ?>?brand=<?= $brandId ?>&amp;category=<?= (int)$category['id'] ?>">
                 <span class="product-path-icon"><i class="fa-solid fa-layer-group"></i></span><span class="product-path-copy"><strong><?= e($category['name']) ?></strong><small><?= number_format((int)$category['product_count']) ?> produk</small></span><i class="fa-solid fa-chevron-right product-path-arrow"></i>
             </a>
         <?php endforeach; else: ?><div class="product-empty-state"><i class="fa-solid fa-folder-open"></i><strong>Belum ada kategori untuk brand ini</strong><span>Kelola kategori dari menu Head Admin.</span></div><?php endif; ?>
@@ -149,9 +150,9 @@ require BASE_PATH . '/views/layouts/admin_header.php';
                 <td><?= $product['is_active'] ? '<span class="badge badge-green">Aktif</span>' : '<span class="badge badge-red">Nonaktif</span>' ?></td>
                 <td>
                     <div class="product-row-actions">
-                    <a href="<?= e(BASE_URL) ?>/<?= is_head_admin()&&str_starts_with($_GET['url']??'','/head-admin')?'head-admin/product-edit':'admin/products/edit' ?>?id=<?= (int)$product['id'] ?>">Edit</a>
-                    <a href="<?= e(BASE_URL) ?>/<?= is_head_admin()&&str_starts_with($_GET['url']??'','/head-admin')?'head-admin/product-stock':'admin/products/stock' ?>?id=<?= (int)$product['id'] ?>">Stok</a>
-                    <a href="<?= e(BASE_URL) ?>/<?= is_head_admin()&&str_starts_with($_GET['url']??'','/head-admin')?'head-admin/product-gallery':'admin/products/gallery' ?>?id=<?= (int)$product['id'] ?>">Galeri</a>
+                    <a href="<?= e(BASE_URL) ?>/<?= $isHeadWorkspace ? 'head-admin/product-edit' : 'admin/products/edit' ?>?id=<?= (int)$product['id'] ?>">Edit</a>
+                    <a href="<?= e(BASE_URL) ?>/<?= $isHeadWorkspace ? 'head-admin/product-stock' : 'admin/products/stock' ?>?id=<?= (int)$product['id'] ?>">Stok</a>
+                    <a href="<?= e(BASE_URL) ?>/<?= $isHeadWorkspace ? 'head-admin/product-gallery' : 'admin/products/gallery' ?>?id=<?= (int)$product['id'] ?>">Galeri</a>
                     <form method="post" onsubmit="return confirm('Nonaktifkan produk ini? Riwayat transaksi akan tetap tersimpan.');">
                         <?= csrf_input() ?>
                         <input type="hidden" name="action" value="delete">
@@ -166,7 +167,7 @@ require BASE_PATH . '/views/layouts/admin_header.php';
 </table>
 </div>
 
-<?php pagination_links($page, $totalPages, str_starts_with($_GET['url']??'','/head-admin')?'/head-admin/products':'/admin/products', ['q'=>$q,'brand'=>$brandId,'category'=>$categoryId]); ?>
+<?php pagination_links($page, $totalPages, $isHeadWorkspace ? '/head-admin/products' : '/admin/products', ['q'=>$q,'brand'=>$brandId,'category'=>$categoryId]); ?>
 <?php endif; ?>
 
-<?php require BASE_PATH . '/views/layouts/admin_footer.php'; ?>
+<?php require BASE_PATH . '/views/layouts/' . ($isHeadWorkspace ? 'head_admin_footer.php' : 'admin_footer.php'); ?>

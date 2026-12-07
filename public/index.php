@@ -38,6 +38,13 @@ if ($appBasePath !== '' && str_starts_with($url, $appBasePath . '/')) {
 }
 $url = '/' . trim($url, '/');
 if ($url === '') $url = '/';
+$url = rawurldecode($url);
+$url = preg_replace('~/+~', '/', $url);
+
+// Keep the normalized route available to legacy views/layouts that use
+// $_GET['url'] to determine whether the current workspace is Admin or Head Admin.
+$_GET['url'] = $url;
+
 $route = $routes[$url] ?? null;
 
 if (!$route) {
@@ -93,4 +100,5 @@ if (!file_exists($view)) {
     exit;
 }
 
+$loginAudience = $route['login_audience'] ?? 'user';
 require $view;

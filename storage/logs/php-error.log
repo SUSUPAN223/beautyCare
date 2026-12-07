@@ -4,3 +4,28 @@ Stack trace:
 #1 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\public\index.php(70): require('C:\\xampp\\htdocs...')
 #2 {main}
   thrown in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\admin\products\index.php on line 67
+[06-Dec-2026 23:33:26 Asia/Jakarta] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'glowe_ecommerce.users' doesn't exist in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php:16
+Stack trace:
+#0 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php(16): PDOStatement->execute(Array)
+#1 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Controllers\AuthController.php(17): App\Models\User->findByEmail('ahmadd@gmail.co...')
+#2 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\auth\login.php(19): App\Controllers\AuthController->attemptLogin('ahmadd@gmail.co...', 'ahmad123')
+#3 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\public\index.php(103): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php on line 16
+[06-Dec-2026 23:33:32 Asia/Jakarta] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'glowe_ecommerce.users' doesn't exist in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php:16
+Stack trace:
+#0 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php(16): PDOStatement->execute(Array)
+#1 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Controllers\AuthController.php(17): App\Models\User->findByEmail('ahmadd@gmail.co...')
+#2 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\auth\login.php(19): App\Controllers\AuthController->attemptLogin('ahmadd@gmail.co...', 'ahmad123')
+#3 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\public\index.php(103): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php on line 16
+[06-Dec-2026 23:33:35 Asia/Jakarta] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'glowe_ecommerce.users' doesn't exist in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php:16
+Stack trace:
+#0 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php(16): PDOStatement->execute(Array)
+#1 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Controllers\AuthController.php(17): App\Models\User->findByEmail('ahmadd@gmail.co...')
+#2 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\auth\login.php(19): App\Controllers\AuthController->attemptLogin('ahmadd@gmail.co...', 'ahmad123')
+#3 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\public\index.php(103): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\app\Models\User.php on line 16
+[06-Dec-2026 23:36:24 Asia/Jakarta] Registration region data unavailable: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'glowe_ecommerce.wilayah' doesn't exist

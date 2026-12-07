@@ -12,79 +12,68 @@ $totalProducts = (int) $pdo->query("
 require BASE_PATH . '/views/layouts/header.php';
 ?>
 
-<section class="hero-section">
+<section class="hero-section home-hero">
     <div class="hero-copy">
-        <span class="hero-badge">✦ New Collection Available</span>
+        <span class="hero-badge"><span class="hero-badge-mark">✦</span> The art of everyday care</span>
 
         <h1 class="hero-title">
-            Radiant Skin <span>Starts Here</span>
+            A softer ritual.<br><span>A brighter you.</span>
         </h1>
 
         <p class="hero-desc">
-            Discover our luxurious skincare collection crafted with natural ingredients
-            to reveal your natural glow and beauty.
+            Discover thoughtful skincare made to nourish your skin, elevate your routine,
+            and bring out the glow that is already yours.
         </p>
 
         <div class="hero-actions">
-            <a class="btn hero-btn" href="#catalog">Shop Now</a>
-            <a class="btn btn-outline hero-btn-outline" href="#about">Learn More</a>
+            <a class="btn hero-btn" href="#catalog">Explore the collection <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline hero-btn-outline" href="#about">Our philosophy</a>
         </div>
-
-        <div class="hero-stats">
-            <div>
-                <strong>100%</strong>
-                <span>Natural</span>
-            </div>
-            <div>
-                <strong>50k+</strong>
-                <span>Happy Customers</span>
-            </div>
-            <div>
-                <strong>4.9★</strong>
-                <span>Rating</span>
-            </div>
-        </div>
+        <div class="hero-note"><span class="hero-note-line"></span><span>Carefully chosen. Beautifully simple.</span></div>
     </div>
 
     <div class="hero-media">
         <div class="hero-image-wrap">
-            <img src="<?= e(BASE_URL) ?>/assets/img/1.jpg" alt="Beauty Care">
+            <img src="<?= e(BASE_URL) ?>/assets/img/1.jpg" alt="Skincare essentials from Beauty Care">
+            <div class="hero-image-caption"><span>YOUR DAILY MOMENT</span><strong>Make time for you.</strong></div>
         </div>
+        <div class="hero-orbit hero-orbit-one" aria-hidden="true"></div>
+        <div class="hero-orbit hero-orbit-two" aria-hidden="true"></div>
     </div>
 </section>
 
-<section class="benefits-section">
-    <div class="benefit-card card">
-        <div class="benefit-icon">🍃</div>
+<section class="benefits-section home-benefits" aria-label="Our promises">
+    <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">✧</div>
         <h3>100% Natural</h3>
         <p>All our products are made from natural and organic ingredients</p>
     </div>
 
-    <div class="benefit-card card">
-        <div class="benefit-icon">🛡</div>
+    <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">◌</div>
         <h3>Dermatologist Tested</h3>
         <p>Clinically tested and approved by skin care professionals</p>
     </div>
 
-    <div class="benefit-card card">
-        <div class="benefit-icon">♡</div>
+    <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">♡</div>
         <h3>Cruelty Free</h3>
         <p>We never test on animals and support ethical practices</p>
     </div>
 
-    <div class="benefit-card card">
-        <div class="benefit-icon">✦</div>
+    <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">✦</div>
         <h3>Visible Results</h3>
         <p>See noticeable improvements in just 2-4 weeks</p>
     </div>
 </section>
 
-<section id="about" class="about-section">
+<section id="about" class="about-section home-about">
     <div class="about-container">
         <div class="about-copy">
-            <span class="hero-badge">About Beauty Care</span>
+            <span class="hero-badge">A little about us</span>
 
-            <h2>Natural Skincare for Your Daily Glow</h2>
+            <h2>Thoughtful care, made for <em>your everyday.</em></h2>
 
             <p>
                 Beauty Care menghadirkan koleksi skincare pilihan yang dirancang untuk
@@ -107,7 +96,8 @@ require BASE_PATH . '/views/layouts/header.php';
         </div>
 
         <div class="about-card card">
-            <h3>Why Choose Us?</h3>
+            <span class="about-card-kicker">THE BEAUTY CARE PROMISE</span>
+            <h3>Good skin days<br>start with good care.</h3>
 
             <ul>
                 <li>Made with selected natural ingredients</li>
@@ -119,11 +109,11 @@ require BASE_PATH . '/views/layouts/header.php';
     </div>
 </section>
 
-<section id="catalog" class="products-home">
+<section id="catalog" class="products-home home-products">
     <div class="section-intro">
-        <span class="hero-badge">Best Sellers</span>
-        <h2>Our Popular Products</h2>
-        <p>Showing <?= (int)count($products) ?> of <?= (int)$totalProducts ?> products</p>
+        <span class="hero-badge">A considered collection</span>
+        <h2>Find your everyday essential.</h2>
+        <p>Explore skincare favorites chosen to make your routine feel a little more special.</p>
     </div>
 
     <div class="products-grid">

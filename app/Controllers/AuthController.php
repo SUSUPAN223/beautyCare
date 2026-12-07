@@ -12,11 +12,11 @@ class AuthController
         $this->users = new User($pdo);
     }
 
-    public function attemptLogin(string $email, string $password): bool
+    public function attemptLogin(string $email, string $password, array $allowedRoles = ['user']): bool
     {
         $user = $this->users->findByEmail($email);
 
-        if (!$user || (int) ($user['is_active'] ?? 1) !== 1 || !password_verify($password, $user['password'])) {
+        if (!$user || (int) ($user['is_active'] ?? 1) !== 1 || !password_verify($password, $user['password']) || !in_array($user['role'] ?? '', $allowedRoles, true)) {
             return false;
         }
 

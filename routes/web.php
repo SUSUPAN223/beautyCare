@@ -11,6 +11,7 @@ $routes = [
     '/product' => ['view' => 'product/detail'],
     '/contact' => ['view' => 'help/contact'],
     '/login' => ['view' => 'auth/login'],
+    '/admin/login' => ['view' => 'auth/login', 'login_audience' => 'admin'],
     '/register' => ['view' => 'auth/register'],
     '/forgot-password' => ['view' => 'auth/forgot-password'],
     '/reset-password' => ['view' => 'auth/reset_password'],
@@ -46,6 +47,7 @@ $routes = [
 
     // Head Admin routes: Head Admin only
     '/head-admin' => ['view' => 'head_admin/dashboard', 'access' => 'head_admin'],
+    '/head_admin' => ['view' => 'head_admin/dashboard', 'access' => 'head_admin'],
     '/head-admin/dashboard' => ['view' => 'head_admin/dashboard', 'access' => 'head_admin'],
     '/head-admin/accounts' => ['view' => 'head_admin/accounts', 'access' => 'head_admin'],
     '/head-admin/settings' => ['view' => 'head_admin/settings', 'access' => 'head_admin'],
@@ -54,6 +56,7 @@ $routes = [
     '/head-admin/reports' => ['view' => 'head_admin/reports', 'access' => 'head_admin'],
     '/head-admin/order-detail' => ['view' => 'head_admin/order_detail', 'access' => 'head_admin'],
     '/head-admin/stock' => ['view' => 'head_admin/stock', 'access' => 'head_admin'],
+    '/head-admin/product-requests' => ['view' => 'head_admin/product_requests', 'access' => 'head_admin'],
     '/head-admin/brands' => ['view' => 'head_admin/brands', 'access' => 'head_admin'],
     '/head-admin/categories' => ['view' => 'head_admin/categories', 'access' => 'head_admin'],
     '/head-admin/products' => ['view' => 'admin/products/index', 'access' => 'head_admin'],
