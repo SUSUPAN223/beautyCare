@@ -2,13 +2,13 @@
 $title = 'Riwayat Penjualan';
 require_head_admin();
 
-$year = isset($_GET['year']) ? (int)$_GET['year'] : 0;
+$year  = isset($_GET['year']) ? (int)$_GET['year'] : 0;
 $month = isset($_GET['month']) ? (int)$_GET['month'] : 0;
-$day = isset($_GET['day']) ? (int)$_GET['day'] : 0;
+$day   = isset($_GET['day']) ? (int)$_GET['day'] : 0;
 
-$year = ($year >= 2000 && $year <= 2100) ? $year : 0;
+$year  = ($year >= 2000 && $year <= 2100) ? $year : 0;
 $month = ($month >= 1 && $month <= 12) ? $month : 0;
-$day = ($day >= 1 && $day <= 31) ? $day : 0;
+$day   = ($day >= 1 && $day <= 31) ? $day : 0;
 
 if (!$year) { $month = 0; $day = 0; }
 if (!$month) $day = 0;
@@ -60,11 +60,11 @@ if (!$year) {
     }
 }
 
-// Menyiapkan Query String untuk Tombol Ekspor
+// Parameter Query String Ekspor
 $exportQueryParams = http_build_query(array_filter([
-    'year' => $year ?: null,
+    'year'  => $year ?: null,
     'month' => $month ?: null,
-    'day' => $day ?: null
+    'day'   => $day ?: null
 ]));
 
 require BASE_PATH . '/views/layouts/head_admin_header.php';
@@ -75,21 +75,20 @@ require BASE_PATH . '/views/layouts/head_admin_header.php';
         <h1>Riwayat Penjualan</h1>
         <p class="exec-muted">Telusuri transaksi berdasarkan tahun, bulan, lalu tanggal.</p>
     </div>
-    <!-- Tombol Ekspor CSV dan PDF (Menggunakan Route /head-admin/reports-export) -->
-    <div class="exec-export-buttons" style="display: flex; gap: 8px;">
-        <a href="<?= e(BASE_URL) ?>/head-admin/reports-export?format=csv&<?= $exportQueryParams ?>" class="btn btn-success btn-sm">
-            <i class="fa-solid fa-file-excel"></i> Ekspor CSV / Excel
-        </a>
-        <a href="<?= e(BASE_URL) ?>/head-admin/reports-export?format=pdf&<?= $exportQueryParams ?>" target="_blank" class="btn btn-danger btn-sm">
-            <i class="fa-solid fa-file-pdf"></i> Ekspor PDF / Cetak
-        </a>
-    </div>
+   <div class="exec-export-buttons" style="display: flex; gap: 8px;">
+    <a href="reports-export?format=csv&<?= $exportQueryParams ?>" class="btn btn-success btn-sm">
+        <i class="fa-solid fa-file-excel"></i> Ekspor CSV / Excel
+    </a>
+    <a href="reports-export?format=pdf&<?= $exportQueryParams ?>" target="_blank" class="btn btn-danger btn-sm">
+        <i class="fa-solid fa-file-pdf"></i> Ekspor PDF / Cetak
+    </a>
+</div>
 </div>
 
 <nav class="exec-breadcrumb" aria-label="Lokasi riwayat">
-    <a href="<?= e(BASE_URL) ?>/head-admin/reports">Semua tahun</a>
-    <?php if ($year): ?> <span>›</span> <a href="<?= e(BASE_URL) ?>/head-admin/reports?year=<?= $year ?>"><?= $year ?></a><?php endif; ?>
-    <?php if ($month): ?> <span>›</span> <a href="<?= e(BASE_URL) ?>/head-admin/reports?year=<?= $year ?>&amp;month=<?= $month ?>"><?= e(date('F', mktime(0,0,0,$month,1))) ?></a><?php endif; ?>
+    <a href="reports">Semua tahun</a>
+    <?php if ($year): ?> <span>›</span> <a href="reports?year=<?= $year ?>"><?= $year ?></a><?php endif; ?>
+    <?php if ($month): ?> <span>›</span> <a href="reports?year=<?= $year ?>&amp;month=<?= $month ?>"><?= e(date('F', mktime(0,0,0,$month,1))) ?></a><?php endif; ?>
     <?php if ($day): ?> <span>›</span> <strong><?= (int)$day ?> <?= e(date('F Y', mktime(0,0,0,$month,1,$year))) ?></strong><?php endif; ?>
 </nav>
 
@@ -126,39 +125,64 @@ require BASE_PATH . '/views/layouts/head_admin_header.php';
                 <p class="exec-empty">Tidak ada pesanan terbayar pada tanggal ini.</p>
             <?php endif; ?>
         </div>
-        <?php if (isset($pages)) pagination_links($page, $pages, '/head-admin/reports', ['year'=>$year,'month'=>$month,'day'=>$day]); ?>
+        <?php if (isset($pages)) pagination_links($page, $pages, 'reports', ['year'=>$year,'month'=>$month,'day'=>$day]); ?>
     </section>
 
-    <dialog class="exec-modal" id="orderDetailModal">
-        <div class="exec-modal-head">
-            <h2>Detail Order</h2>
+    <!-- Modal Dialog Detail Order -->
+    <dialog class="exec-modal" id="orderDetailModal" style="padding:0; border:1px solid #ccc; border-radius:8px; max-width:600px; width:90%;">
+        <div class="exec-modal-head" style="padding:16px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;">Detail Order</h3>
             <button class="exec-icon-button" type="button" data-close-modal aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="exec-modal-body" id="orderDetailContent">
+        <div class="exec-modal-body" id="orderDetailContent" style="padding:16px; max-height:70vh; overflow-y:auto;">
             <p class="exec-muted">Memuat detail...</p>
         </div>
     </dialog>
 
     <script>
-    (()=>{
-        const modal = document.getElementById('orderDetailModal'),
-              body = document.getElementById('orderDetailContent');
-        document.querySelectorAll('[data-order-id]').forEach(button => button.addEventListener('click', async () => {
-            body.innerHTML = '<p class="exec-muted">Memuat detail...</p>';
-            modal.showModal();
+    document.addEventListener('click', async (event) => {
+        // 1. Klik Tombol Mata (Detail Order)
+        const button = event.target.closest('[data-order-id]');
+        if (button) {
+            event.preventDefault();
+            const modal = document.getElementById('orderDetailModal');
+            const body  = document.getElementById('orderDetailContent');
+            if (!modal || !body) return;
+
+            body.innerHTML = '<p class="exec-muted"><i class="fa-solid fa-spinner fa-spin"></i> Memuat detail...</p>';
+            
+            if (typeof modal.showModal === 'function') {
+                if (!modal.open) modal.showModal();
+            } else {
+                modal.setAttribute('open', 'true');
+            }
+
             try {
-                const response = await fetch('<?= e(BASE_URL) ?>/head-admin/order-detail?id=' + encodeURIComponent(button.dataset.orderId), {
+                const response = await fetch('order-detail?id=' + encodeURIComponent(button.dataset.orderId), {
                     headers: {'X-Requested-With': 'XMLHttpRequest'}
                 });
                 if (!response.ok) throw new Error('Detail order tidak dapat dimuat.');
                 body.innerHTML = await response.text();
             } catch (error) {
-                body.textContent = error.message;
+                body.innerHTML = '<p style="color:red; padding:10px;">' + error.message + '</p>';
             }
-        }));
-        modal.querySelector('[data-close-modal]').addEventListener('click', () => modal.close());
-        modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
-    })();
+            return;
+        }
+
+        // 2. Klik Tombol Tutup / Area Luar Modal
+        const modal = document.getElementById('orderDetailModal');
+        if (modal && (modal.open || modal.hasAttribute('open'))) {
+            const isCloseBtn = event.target.closest('[data-close-modal]');
+            const isOutside  = event.target === modal;
+            if (isCloseBtn || isOutside) {
+                if (typeof modal.close === 'function') {
+                    modal.close();
+                } else {
+                    modal.removeAttribute('open');
+                }
+            }
+        }
+    });
     </script>
 <?php else: ?>
     <?php if ($year && !$month): ?>
@@ -196,15 +220,19 @@ require BASE_PATH . '/views/layouts/head_admin_header.php';
             $cleanPeriod = str_replace('\\', '', $folder['period']);
             $value = $cleanPeriod; 
             
-            $next = $year ? ('/head-admin/reports?year='.$year.'&month='.(int)$value) : ('/head-admin/reports?year='.(int)$value); 
-            $label = $year ? date('F', mktime(0,0,0,(int)$value,1)) : (string)$value; 
-            
             if ($year && $month) {
-                $label = date('d F Y', strtotime($value));
-                $next = '/head-admin/reports?year='.$year.'&month='.$month.'&day='.date('j', strtotime($value)); 
+                $dayNum = date('j', strtotime($value));
+                $label  = date('d F Y', strtotime($value));
+                $next   = "reports?year={$year}&month={$month}&day={$dayNum}"; 
+            } elseif ($year) {
+                $label  = date('F', mktime(0, 0, 0, (int)$value, 1));
+                $next   = "reports?year={$year}&month=" . (int)$value;
+            } else {
+                $label  = (string)$value;
+                $next   = "reports?year=" . (int)$value;
             }
         ?>
-            <a class="exec-folder" href="<?= e(BASE_URL . $next) ?>">
+            <a class="exec-folder" href="<?= $next ?>">
                 <span class="exec-folder-icon"><i class="fa-solid fa-folder"></i></span>
                 <span class="exec-folder-name"><?= e($label) ?></span>
                 <span class="exec-folder-meta"><?= number_format((int)$folder['order_count']) ?> order · <?= rupiah($folder['revenue']) ?></span>

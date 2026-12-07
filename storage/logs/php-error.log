@@ -41,3 +41,14 @@ Stack trace:
 #1 C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\public\index.php(104): require('C:\\xampp\\htdocs...')
 #2 {main}
   thrown in C:\xampp\htdocs\Code_tugas\Proyek_PL\beauty-care\views\head_admin\product_requests.php on line 92
+[07-Dec-2026 15:26:10 Asia/Jakarta] Database connection failure: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[07-Dec-2026 15:26:12 Asia/Jakarta] Database connection failure: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[07-Dec-2026 15:27:06 Asia/Jakarta] Registration region data unavailable: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'glowe_ecommerce.wilayah' doesn't exist
+[07-Dec-2026 15:53:01 Asia/Jakarta] PHP Warning:  Undefined array key "quantity" in C:\xampp\htdocs\beautyCare\views\head_admin\order_detail.php on line 48
+[07-Dec-2026 15:53:01 Asia/Jakarta] PHP Warning:  Undefined array key "price" in C:\xampp\htdocs\beautyCare\views\head_admin\order_detail.php on line 49
+[07-Dec-2026 15:53:01 Asia/Jakarta] PHP Warning:  Undefined array key "price" in C:\xampp\htdocs\beautyCare\views\head_admin\order_detail.php on line 50
+[07-Dec-2026 15:53:01 Asia/Jakarta] PHP Warning:  Undefined array key "quantity" in C:\xampp\htdocs\beautyCare\views\head_admin\order_detail.php on line 50
+[07-Dec-2026 15:53:09 Asia/Jakarta] PHP Warning:  Undefined array key "quantity" in C:\xampp\htdocs\beautyCare\views\head_admin\order_detail.php on line 48
+[07-Dec-2026 15:53:09 Asia/Jakarta] PHP Warning:  Undefined array key "price" in C:\xampp\htdocs\beautyCare\views\head_admin\order_detail.php on line 49
+[07-Dec-2026 15:53:09 Asia/Jakarta] PHP Warning:  Undefined array key "price" in C:\xampp\htdocs\beautyCare\views\head_admin\order_detail.php on line 50
+[07-Dec-2026 15:53:09 Asia/Jakarta] PHP Warning:  Undefined array key "quantity" in C:\xampp\htdocs\beautyCare\views\head_admin\order_detail.php on line 50
